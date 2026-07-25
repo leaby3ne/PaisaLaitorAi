@@ -44,7 +44,7 @@ const generationResponseSchema = {
     },
     nea: {
       type: 'OBJECT',
-      required: ['translation', 'explanation', 'usedLexicon', 'appropriateWhen', 'avoidWhen'],
+      required: ['translation', 'explanation', 'usedLexicon'],
       properties: {
         translation: { type: 'STRING' },
         explanation: { type: 'STRING' },

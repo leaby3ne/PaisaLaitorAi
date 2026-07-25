@@ -84,7 +84,7 @@ function stakesWeight(situationId: SituationId, entry: PhraseBankEntry): number 
   return looselyCompatible ? 0.1 : 0;
 }
 
-export function retrieveExamples(input: string, situationId: SituationId, limit = 3): PhraseBankEntry[] {
+export function retrieveExamples(input: string, situationId: SituationId, limit = 6): PhraseBankEntry[] {
   const profile = getSituationProfile(situationId);
 
   const sameRelationship = (phraseBank as PhraseBankEntry[]).filter((entry) => entry.relationship === profile.relationship);
