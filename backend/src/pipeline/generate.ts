@@ -97,6 +97,16 @@ function sanitizeUsedLexicon(translation: string, usedLexicon: string[], allowed
     .filter((item) => normalizedTranslation.includes(item));
 }
 
+function normalizeTierResult(candidate: Partial<TierResult> | undefined, fallback: TierResult): TierResult {
+  return {
+    translation: candidate?.translation?.trim() || fallback.translation,
+    explanation: candidate?.explanation?.trim() || fallback.explanation,
+    usedLexicon: Array.isArray(candidate?.usedLexicon) ? candidate.usedLexicon : fallback.usedLexicon,
+    appropriateWhen: candidate?.appropriateWhen ?? fallback.appropriateWhen,
+    avoidWhen: candidate?.avoidWhen ?? fallback.avoidWhen,
+  };
+}
+
 function createDeterministicFallback(
   input: string,
   intent: IntentResult,
@@ -165,7 +175,7 @@ export async function generateTiers(
   );
 
   try {
-    const raw = await generateStructuredGeminiJson(
+    const rawPayload = await generateStructuredGeminiJson(
       {
         systemInstruction:
           'Generate three Colombian Spanish tiers (textbook, paisa, nea) from English input. Keep meaning faithful, keep each register distinct, and follow grounding constraints exactly.',
@@ -178,6 +188,7 @@ export async function generateTiers(
           `Intent desiredTone: ${intent.desiredTone}`,
           `Intent risk: ${intent.risk}`,
           'Constraints:',
+          '- Textbook must be standard, neutral Spanish suitable for a language-learning textbook: no regional slang, no casual attention-getting interjections (e.g. "oye", "parce", "ey", "quiubo"), and no informal tag-questions like "o qué". Prefer clear, grammatically complete phrasing (e.g. "¿Vienes o no?" not "¿Vas a venir o qué?").',
           '- Do not force slang. If no grounded slang fits naturally, use natural conversational Spanish and usedLexicon [].',
           '- Paisa and nea must be grounded in retrieved examples only.',
           '- usedLexicon values must be exact lowercase tokens from the allowed lexicon list.',
@@ -209,11 +220,20 @@ export async function generateTiers(
         ].join('\n'),
         responseSchema: generationResponseSchema,
       },
-      (value) => generationSchema.parse(value),
+      (value) => value as unknown,
     );
+    const parsed = generationSchema.parse(rawPayload) as {
+      textbook?: Partial<TierResult>;
+      paisa?: Partial<TierResult>;
+      nea?: Partial<TierResult>;
+    };
 
-    const paisaUsedLexicon = sanitizeUsedLexicon(raw.paisa.translation, raw.paisa.usedLexicon, allowedLexicon);
-    const neaUsedLexicon = sanitizeUsedLexicon(raw.nea.translation, raw.nea.usedLexicon, allowedLexicon);
+    const textbookTier = normalizeTierResult(parsed.textbook, fallback.textbook);
+    const paisaTier = normalizeTierResult(parsed.paisa, fallback.paisa);
+    const neaTier = normalizeTierResult(parsed.nea, fallback.nea);
+
+    const paisaUsedLexicon = sanitizeUsedLexicon(paisaTier.translation, paisaTier.usedLexicon, allowedLexicon);
+    const neaUsedLexicon = sanitizeUsedLexicon(neaTier.translation, neaTier.usedLexicon, allowedLexicon);
     const csepLexiconApplied = paisaUsedLexicon.length > 0 || neaUsedLexicon.length > 0;
 
     console.log(
@@ -221,24 +241,24 @@ export async function generateTiers(
         event: 'csep_generation',
         status: csepLexiconApplied ? 'success_lexicon_used' : 'success_no_lexicon_used',
         situationId,
-        paisaModelProposed: raw.paisa.usedLexicon,
+        paisaModelProposed: paisaTier.usedLexicon,
         paisaKeptAfterSanitize: paisaUsedLexicon,
-        neaModelProposed: raw.nea.usedLexicon,
+        neaModelProposed: neaTier.usedLexicon,
         neaKeptAfterSanitize: neaUsedLexicon,
       }),
     );
 
     return {
       textbook: {
-        ...raw.textbook,
+        ...textbookTier,
         usedLexicon: [],
       },
       paisa: {
-        ...raw.paisa,
+        ...paisaTier,
         usedLexicon: paisaUsedLexicon,
       },
       nea: {
-        ...raw.nea,
+        ...neaTier,
         usedLexicon: neaUsedLexicon,
       },
     };
