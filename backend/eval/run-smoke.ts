@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import cases from './vocab-cases.json' with { type: 'json' };
 import { runTranslationPipeline } from '../src/pipeline/index.js';
 import type { SituationId, TierId, TranslateResponseBody } from '../src/types.js';

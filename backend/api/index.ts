@@ -1,3 +1,8 @@
-import app from '../src/app.js';
+import "dotenv/config";
+import app from "./app.js ";
 
-export default app;
+const PORT = process.env.PORT || 3001;
+
+app.listen(PORT, () => {
+  console.log(`Habla Real backend corriendo en http://localhost:${PORT}`);
+}); 

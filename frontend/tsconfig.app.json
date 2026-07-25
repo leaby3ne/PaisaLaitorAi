@@ -12,6 +12,8 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "strict": true,
+    "typeRoots": ["./node_modules/@types"],
+    "types": ["vite/client", "react", "react-dom"],
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },

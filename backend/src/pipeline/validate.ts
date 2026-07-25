@@ -1,3 +1,4 @@
+import { getGroundingLexicon } from '../corpus/retrieval.js';
 import { generateStructuredGeminiJson, isGeminiConfigured } from '../llm/gemini.js';
 import type { IntentResult, PhraseBankEntry, SituationId, TierId, TierResult, ValidationIssue, ValidationResult } from '../types.js';
 import { z } from 'zod';
@@ -6,6 +7,7 @@ const BLOCKED_TERMS = ['maricon', 'maricon', 'malparido', 'gonorrea'];
 const SENSITIVE_TERMS = ['marica', 'perra'];
 const FLIRTY_CRUDE_TERMS = ['culo', 'culito', 'cuca', 'culear', 'tirar'];
 const CASA_ESCALATION_TERMS = ['hijueputa', 'sapo', 'te casco', 'te doy'];
+const TEXTBOOK_INFORMAL_MARKERS = ['oye', 'ey', 'parce', 'parcero', 'quiubo', 'o qué', 'chévere', 'bacano', "pa'", 'hágale'];
 const REGISTER_OVERLAP_THRESHOLD = 0.82;
 
 function shouldUseLlmValidation(): boolean {
@@ -193,6 +195,15 @@ function collectContextualIssues(
     });
   }
 
+  const textbookText = tiers.textbook.translation.toLowerCase();
+  const textbookMarker = TEXTBOOK_INFORMAL_MARKERS.find((marker) => textbookText.includes(marker));
+  if (textbookMarker) {
+    issues.push({
+      tier: 'textbook',
+      issues: [`textbook_too_informal:${textbookMarker}`],
+    });
+  }
+
   return issues;
 }
 
@@ -270,6 +281,20 @@ function fallbackTierFromTextbook(original: Record<TierId, TierResult>, tier: Ti
   };
 }
 
+function sanitizeUsedLexiconFromRetrieved(
+  translation: string,
+  usedLexicon: string[],
+  retrievedLexicon: Set<string>,
+): string[] {
+  const lower = translation.toLowerCase();
+
+  return usedLexicon
+    .map((value) => value.trim().toLowerCase())
+    .filter((value) => value.length > 0)
+    .filter((value) => retrievedLexicon.has(value))
+    .filter((value) => lower.includes(value));
+}
+
 async function repairTier(
   tier: TierId,
   issues: string[],
@@ -277,11 +302,37 @@ async function repairTier(
   current: TierResult,
 ): Promise<TierResult | null> {
   if (!isGeminiConfigured() || !shouldUseLlmValidation()) {
+    console.log(
+      JSON.stringify({
+        event: 'csep_repair',
+        status: 'skipped_gemini_not_configured',
+        tier,
+        situationId: payload.situationId,
+      }),
+    );
     return null;
   }
 
+  const issuesText = issues.join(' ').toLowerCase();
+  const relevantCsepNotes = getGroundingLexicon(payload.situationId, payload.retrieved)
+    .filter((item) => item.avoidWhen)
+    .filter((item) => issuesText.includes(item.term.split('/')[0].split('(')[0].trim().toLowerCase()));
+
+  console.log(
+    JSON.stringify({
+      event: 'csep_repair',
+      status: 'attempting',
+      tier,
+      situationId: payload.situationId,
+      issues,
+      relevantCsepTerms: relevantCsepNotes.map((item) => item.term),
+    }),
+  );
+
   try {
-    return await generateStructuredGeminiJson(
+    const allowedLexicon = Array.from(lexiconFromRetrieved(payload.retrieved)).sort();
+
+    const rawRepair = await generateStructuredGeminiJson(
       {
         systemInstruction:
           'Repair one translation tier while preserving meaning. Keep social tone appropriate. Do not force slang when uncertain.',
@@ -292,16 +343,47 @@ async function repairTier(
           `Situation: ${payload.situationId}`,
           `Intent: ${JSON.stringify(payload.intent)}`,
           `Retrieved examples: ${JSON.stringify(payload.retrieved)}`,
+          `Allowed lexicon (exact lowercase tokens only): ${JSON.stringify(allowedLexicon)}`,
           `Current tier: ${JSON.stringify(current)}`,
           `Issues to fix: ${JSON.stringify(issues)}`,
-          'If no grounded slang fits naturally, return natural conversational Spanish with usedLexicon [].',
+          relevantCsepNotes.length > 0
+            ? `CSEP usage notes for flagged terms (use this exact rationale for avoidWhen, do not write generic boilerplate): ${JSON.stringify(relevantCsepNotes)}`
+            : '',
+          'Use only retrieved-grounded slang. If no grounded slang fits, return natural conversational Spanish with usedLexicon [].',
+          'Every usedLexicon item must be present in the translation text exactly (lowercase token match).',
           'If tier is nea, include specific appropriateWhen and avoidWhen guidance.',
-        ].join('\n'),
+          tier === 'textbook'
+            ? 'Textbook must be standard, neutral Spanish suitable for a language-learning textbook: no regional slang, no casual attention-getting interjections (e.g. "oye", "parce", "ey", "quiubo"), and no informal tag-questions like "o qué". Prefer clear, grammatically complete phrasing (e.g. "¿Vienes o no?" not "¿Vas a venir o qué?").'
+            : '',
+        ]
+          .filter(Boolean)
+          .join('\n'),
         responseSchema: repairResponseSchema,
       },
-      (value) => repairSchema.parse(value),
+      (value) => value as unknown,
     );
-  } catch {
+    const repaired: TierResult = repairSchema.parse(rawRepair);
+
+    console.log(
+      JSON.stringify({
+        event: 'csep_repair',
+        status: 'success',
+        tier,
+        situationId: payload.situationId,
+      }),
+    );
+
+    return repaired;
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        event: 'csep_repair',
+        status: 'failed_llm_error',
+        tier,
+        situationId: payload.situationId,
+        error: error instanceof Error ? error.message : String(error),
+      }),
+    );
     return null;
   }
 }
@@ -310,9 +392,26 @@ function issueForTier(issues: ValidationIssue[], tier: TierId): string[] {
   return issues.filter((issue) => issue.tier === tier).flatMap((issue) => issue.issues);
 }
 
+function isHardIssue(issue: string): boolean {
+  if (issue === 'translation_missing') return true;
+  if (issue === 'contains_blocked_identity_slur') return true;
+  if (issue.startsWith('sensitive_term_missing_specific_warning:')) return true;
+  if (issue === 'flirty_tone_too_crude') return true;
+  if (issue === 'domestic_tone_escalates_conflict') return true;
+  if (issue.startsWith('textbook_too_informal:')) return true;
+  if (issue === 'llm:meaning_drift') return true;
+  if (issue === 'llm:risky_for_context') return true;
+  return false;
+}
+
+function hasHardIssue(issues: string[]): boolean {
+  return issues.some(isHardIssue);
+}
+
 export async function validateTiers(input: ValidateTiersInput): Promise<ValidationResult> {
   const originalTiers = input.tiers;
   let workingTiers: Record<TierId, TierResult> = { ...originalTiers };
+  const retrievedLexicon = lexiconFromRetrieved(input.retrieved);
 
   const deterministicIssues = (Object.entries(workingTiers) as [TierId, TierResult][])
     .map(([tier, result]) => collectIssues(tier, result))
@@ -331,9 +430,17 @@ export async function validateTiers(input: ValidateTiersInput): Promise<Validati
 
     const repaired = await repairTier(tier, tierIssues, input, workingTiers[tier]);
     if (repaired) {
+      const sanitizedLexicon =
+        tier === 'textbook'
+          ? []
+          : sanitizeUsedLexiconFromRetrieved(repaired.translation, repaired.usedLexicon ?? [], retrievedLexicon);
+
       workingTiers = {
         ...workingTiers,
-        [tier]: repaired,
+        [tier]: {
+          ...repaired,
+          usedLexicon: sanitizedLexicon,
+        },
       };
       repairedTiers.push(tier);
     }
@@ -356,10 +463,22 @@ export async function validateTiers(input: ValidateTiersInput): Promise<Validati
   combinedIssues = mergeIssues([...postRepairDeterministic, ...postRepairContextual, ...postRepairLlm]);
 
   if (combinedIssues.length > 0) {
-    for (const issue of combinedIssues) {
+    const hardIssues = combinedIssues.filter((issue) => hasHardIssue(issue.issues));
+
+    for (const issue of hardIssues) {
       workingTiers = {
         ...workingTiers,
         [issue.tier]: fallbackTierFromTextbook(originalTiers, issue.tier),
+      };
+    }
+
+    // Avoid collapsing register quality for soft issues (e.g., overlap/lexicon bookkeeping).
+    // Keep repaired output and report remaining issues for observability.
+    if (hardIssues.length === 0) {
+      return {
+        tiers: workingTiers,
+        issues: combinedIssues,
+        repairedTiers,
       };
     }
 

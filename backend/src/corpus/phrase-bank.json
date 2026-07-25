@@ -2,7 +2,7 @@
   {
     "id": "casa_noise_repeat_01",
     "english_intent": "ask neighbor/roommate to lower music, not the first time",
-    "relationship": "neighbor_or_roommate_conflict",
+    "relationship": "domestic_friction",
     "stakes": "medium",
     "textbook": "¿Podrías bajar el volumen de la música, por favor?",
     "paisa": "Vecino, ¿le bajamos un poco a la música? Ya es tarde.",
@@ -14,7 +14,7 @@
   {
     "id": "casa_borrow_return_01",
     "english_intent": "ask to have a borrowed item returned",
-    "relationship": "neighbor_or_roommate_conflict",
+    "relationship": "domestic_friction",
     "stakes": "medium",
     "textbook": "¿Podrías devolverme el taladro que te presté la semana pasada?",
     "paisa": "Oiga, ¿me regala el taladro que le presté? Lo necesito hoy.",
@@ -23,7 +23,7 @@
   {
     "id": "casa_trash_reminder_01",
     "english_intent": "remind roommate to take out the trash",
-    "relationship": "neighbor_or_roommate_conflict",
+    "relationship": "domestic_friction",
     "stakes": "low_medium",
     "textbook": "Recuerda sacar la basura hoy, por favor.",
     "paisa": "Ey, no se le olvide sacar la basura hoy, ¿sí?",
@@ -32,7 +32,7 @@
   {
     "id": "casa_rent_split_01",
     "english_intent": "bring up splitting the rent payment",
-    "relationship": "neighbor_or_roommate_conflict",
+    "relationship": "domestic_friction",
     "stakes": "medium",
     "textbook": "Necesitamos hablar sobre cómo vamos a dividir el pago del arriendo.",
     "paisa": "Parce, hablemos de cómo dividimos el arriendo este mes.",
@@ -41,7 +41,7 @@
   {
     "id": "casa_late_night_general_01",
     "english_intent": "ask roommates to be quieter at night, first time, need to work early",
-    "relationship": "neighbor_or_roommate_conflict",
+    "relationship": "domestic_friction",
     "stakes": "low_medium",
     "textbook": "¿Podrían bajar el ruido? Estoy tratando de dormir.",
     "paisa": "Parce, bájenle un poco que ya es tarde y mañana tengo que camellar temprano.",
@@ -53,7 +53,7 @@
   {
     "id": "casa_dishes_left_01",
     "english_intent": "ask roommate to wash dishes left in the sink for days",
-    "relationship": "neighbor_or_roommate_conflict",
+    "relationship": "domestic_friction",
     "stakes": "low_medium",
     "textbook": "¿Podrías lavar tus platos? Llevan varios días en el fregadero.",
     "paisa": "Oiga, esos platos llevan como tres días ahí, láveles cuando pueda.",
@@ -62,7 +62,7 @@
   {
     "id": "casa_guest_notice_01",
     "english_intent": "ask roommate to give notice before bringing guests over",
-    "relationship": "neighbor_or_roommate_conflict",
+    "relationship": "domestic_friction",
     "stakes": "medium",
     "textbook": "¿Podrías avisarme antes de invitar gente a la casa?",
     "paisa": "Parce, avíseme antes de traer gente a la casa, ¿sí?",
@@ -71,7 +71,7 @@
   {
     "id": "casa_utility_bill_01",
     "english_intent": "bring up splitting the internet/utility bill",
-    "relationship": "neighbor_or_roommate_conflict",
+    "relationship": "domestic_friction",
     "stakes": "medium",
     "textbook": "Necesitamos hablar sobre el pago del servicio de internet.",
     "paisa": "Parce, hay que cuadrar lo del internet este mes.",
@@ -80,7 +80,7 @@
   {
     "id": "casa_smoking_smell_01",
     "english_intent": "ask roommate not to smoke inside the apartment",
-    "relationship": "neighbor_or_roommate_conflict",
+    "relationship": "domestic_friction",
     "stakes": "medium",
     "textbook": "Te pido por favor que no fumes dentro del apartamento.",
     "paisa": "Parce, no fume acá adentro que el olor se queda impregnado.",
@@ -89,7 +89,7 @@
   {
     "id": "casa_car_blocking_01",
     "english_intent": "ask a neighbor to move their car blocking the entrance",
-    "relationship": "neighbor_or_roommate_conflict",
+    "relationship": "domestic_friction",
     "stakes": "low_medium",
     "textbook": "Disculpa, tu carro está bloqueando la entrada.",
     "paisa": "Vecino, el carro suyo está tapando la entrada, ¿lo puede mover?",
@@ -98,7 +98,7 @@
   {
     "id": "casa_groceries_split_01",
     "english_intent": "propose a system for splitting grocery shopping with roommates",
-    "relationship": "neighbor_or_roommate_conflict",
+    "relationship": "domestic_friction",
     "stakes": "low_medium",
     "textbook": "¿Podríamos organizar cómo vamos a comprar el mercado?",
     "paisa": "Parce, organicemos cómo hacemos lo del mercado.",
@@ -107,7 +107,7 @@
   {
     "id": "casa_morning_noise_01",
     "english_intent": "ask roommate to be quieter in the mornings while others are still sleeping",
-    "relationship": "neighbor_or_roommate_conflict",
+    "relationship": "domestic_friction",
     "stakes": "low_medium",
     "textbook": "¿Podrías hacer menos ruido en las mañanas? Todavía estoy durmiendo.",
     "paisa": "Parce, en las mañanas trate de hacer menos bulla que uno todavía está durmiendo.",
@@ -116,7 +116,7 @@
   {
     "id": "casa_extreme_anger_01",
     "english_intent": "express genuine strong anger at a roommate after repeated ignored requests, no longer trying to be polite",
-    "relationship": "neighbor_or_roommate_conflict",
+    "relationship": "domestic_friction",
     "stakes": "high",
     "textbook": "Ya te he pedido esto varias veces, por favor hazlo.",
     "paisa": "Parce, ya le he pedido esto un montón de veces, hágalo ya, en serio.",
@@ -272,7 +272,7 @@
   {
     "id": "vueltas_order_delivery_01",
     "english_intent": "ask about the status of a food delivery order",
-    "relationship": "stranger_transactional",
+    "relationship": "transactional",
     "stakes": "low",
     "textbook": "Buenas, quisiera saber el estado de mi pedido, por favor.",
     "paisa": "Buenas, ¿cómo va mi pedido? Ya llevo un rato esperando.",
@@ -281,7 +281,7 @@
   {
     "id": "vueltas_haggle_price_01",
     "english_intent": "ask a vendor for a better price",
-    "relationship": "stranger_transactional",
+    "relationship": "transactional",
     "stakes": "low",
     "textbook": "¿Podría hacerme un mejor precio, por favor?",
     "paisa": "Y de a cómo me lo deja más bueno, ¿o qué?",
@@ -290,7 +290,7 @@
   {
     "id": "vueltas_ask_directions_01",
     "english_intent": "ask a stranger for directions to the station",
-    "relationship": "stranger_transactional",
+    "relationship": "transactional",
     "stakes": "low",
     "textbook": "Disculpe, ¿podría indicarme cómo llegar a la estación?",
     "paisa": "Amigo, disculpe, ¿cómo llego a la estación?",
@@ -299,7 +299,7 @@
   {
     "id": "vueltas_moto_driver_01",
     "english_intent": "tell a moto/taxi driver the destination",
-    "relationship": "stranger_transactional",
+    "relationship": "transactional",
     "stakes": "low",
     "textbook": "Buenos días, ¿podría llevarme a esta dirección, por favor?",
     "paisa": "Quiubo, ¿me lleva a esta dirección?",
@@ -308,7 +308,7 @@
   {
     "id": "vueltas_pickup_package_01",
     "english_intent": "tell a shop/office worker you've come to pick up a package",
-    "relationship": "stranger_transactional",
+    "relationship": "transactional",
     "stakes": "low",
     "textbook": "Buenas, vengo a recoger un paquete.",
     "paisa": "Buenas, vengo por un paquete que me llegó.",
@@ -317,7 +317,7 @@
   {
     "id": "vueltas_ask_credit_01",
     "english_intent": "ask a small shop owner to let you pay later, you don't have cash right now",
-    "relationship": "stranger_transactional",
+    "relationship": "transactional",
     "stakes": "low",
     "textbook": "¿Podría pagarle después? Ahora no tengo efectivo.",
     "paisa": "¿Me lo puede fiar? Ahorita no ando con efectivo.",
@@ -329,7 +329,7 @@
   {
     "id": "vueltas_wrong_order_01",
     "english_intent": "point out that a delivered order is wrong",
-    "relationship": "stranger_transactional",
+    "relationship": "transactional",
     "stakes": "low_medium",
     "textbook": "Disculpe, este no es el pedido que hice.",
     "paisa": "Ey, este pedido no es el que hice, ¿me lo puede cambiar?",
@@ -338,7 +338,7 @@
   {
     "id": "vueltas_opening_hours_01",
     "english_intent": "ask what time a shop opens tomorrow",
-    "relationship": "stranger_transactional",
+    "relationship": "transactional",
     "stakes": "low",
     "textbook": "Buenas, ¿a qué hora abren mañana?",
     "paisa": "Buenas, ¿a qué horas abren mañana?",
@@ -347,7 +347,7 @@
   {
     "id": "vueltas_ask_receipt_01",
     "english_intent": "ask for a receipt after a purchase",
-    "relationship": "stranger_transactional",
+    "relationship": "transactional",
     "stakes": "low",
     "textbook": "¿Me podría dar la factura, por favor?",
     "paisa": "¿Me regala la factura, porfa?",
@@ -356,7 +356,7 @@
   {
     "id": "vueltas_small_change_01",
     "english_intent": "ask a vendor if they have change for a large bill",
-    "relationship": "stranger_transactional",
+    "relationship": "transactional",
     "stakes": "low",
     "textbook": "¿Tiene cambio de cincuenta mil pesos?",
     "paisa": "¿Tiene menudo pa' cincuenta mil?",
@@ -368,7 +368,7 @@
   {
     "id": "vueltas_quick_errand_01",
     "english_intent": "tell someone you're stepping out for a quick errand and will be right back",
-    "relationship": "stranger_transactional",
+    "relationship": "transactional",
     "stakes": "low",
     "textbook": "Necesito hacer un mandado rápido, ya vuelvo.",
     "paisa": "Voy a hacer una mera vuelta, ya vengo.",
@@ -377,7 +377,7 @@
   {
     "id": "vueltas_barber_smalltalk_01",
     "english_intent": "ask a barber if there's space for a haircut right now",
-    "relationship": "stranger_transactional",
+    "relationship": "transactional",
     "stakes": "low",
     "textbook": "Buenas, ¿tiene espacio para un corte de cabello ahora?",
     "paisa": "Quiubo, ¿hay campo pa' un corte ahora?",
@@ -386,7 +386,7 @@
   {
     "id": "perros_compliment_looks_01",
     "english_intent": "compliment someone's appearance",
-    "relationship": "flirting_dating",
+    "relationship": "flirty",
     "stakes": "low",
     "textbook": "Creo que eres una persona muy atractiva.",
     "paisa": "Uy, te ves muy bien hoy.",
@@ -398,7 +398,7 @@
   {
     "id": "perros_ask_out_01",
     "english_intent": "ask someone out for coffee",
-    "relationship": "flirting_dating",
+    "relationship": "flirty",
     "stakes": "low",
     "textbook": "¿Te gustaría acompañarme a tomar un café algún día?",
     "paisa": "¿Nos tomamos un café uno de estos días?",
@@ -410,7 +410,7 @@
   {
     "id": "perros_flirty_tease_01",
     "english_intent": "light flirty teasing",
-    "relationship": "flirting_dating",
+    "relationship": "flirty",
     "stakes": "low",
     "textbook": "Me pareces una persona muy interesante.",
     "paisa": "Uy, usted sí que es interesante, ¿eh?",
@@ -422,7 +422,7 @@
   {
     "id": "perros_say_interested_01",
     "english_intent": "express wanting to know someone better after a good date",
-    "relationship": "flirting_dating",
+    "relationship": "flirty",
     "stakes": "low",
     "textbook": "Me gustaría conocerte mejor.",
     "paisa": "Me gustaría conocerte mejor, en serio.",
@@ -434,7 +434,7 @@
   {
     "id": "perros_personality_compliment_01",
     "english_intent": "compliment someone's personality, calling them special",
-    "relationship": "flirting_dating",
+    "relationship": "flirty",
     "stakes": "low",
     "textbook": "Me encanta tu forma de ser, eres muy especial.",
     "paisa": "Me encanta cómo es usted, es una persona muy especial.",
@@ -446,7 +446,7 @@
   {
     "id": "perros_ask_number_01",
     "english_intent": "ask for someone's phone number",
-    "relationship": "flirting_dating",
+    "relationship": "flirty",
     "stakes": "low",
     "textbook": "¿Me podrías dar tu número de teléfono?",
     "paisa": "¿Me regala su número? Me encantaría hablar más con usted.",
@@ -458,7 +458,7 @@
   {
     "id": "perros_goodbye_wantmore_01",
     "english_intent": "say goodbye after a good date, hoping to see them again",
-    "relationship": "flirting_dating",
+    "relationship": "flirty",
     "stakes": "low",
     "textbook": "La pasé muy bien contigo, espero que nos volvamos a ver.",
     "paisa": "La pasé muy rico con usted, ojalá nos volvamos a ver pronto.",
@@ -470,7 +470,7 @@
   {
     "id": "perros_playful_trouble_01",
     "english_intent": "playfully tell someone you think they're going to be trouble for you (charming, not alarming)",
-    "relationship": "flirting_dating",
+    "relationship": "flirty",
     "stakes": "low",
     "textbook": "Creo que vas a ser un problema para mí.",
     "paisa": "Uy, usted sí me va a traer problemas, ¿cierto?",
@@ -482,7 +482,7 @@
   {
     "id": "perros_smile_compliment_01",
     "english_intent": "playfully compliment an attractive person's smile using an affectionate nickname",
-    "relationship": "flirting_dating",
+    "relationship": "flirty",
     "stakes": "low",
     "textbook": "Tienes una sonrisa hermosa.",
     "paisa": "Qué sonrisa tan linda tiene, en serio.",
@@ -494,7 +494,7 @@
   {
     "id": "perros_lock_in_plans_01",
     "english_intent": "ask to set a plan to see each other again",
-    "relationship": "flirting_dating",
+    "relationship": "flirty",
     "stakes": "low",
     "textbook": "¿Podemos organizar cuándo nos vemos de nuevo?",
     "paisa": "¿Cuadramos para vernos otra vez?",
@@ -506,7 +506,7 @@
   {
     "id": "perros_always_thinking_01",
     "english_intent": "tell someone you've been thinking about them a lot",
-    "relationship": "flirting_dating",
+    "relationship": "flirty",
     "stakes": "low",
     "textbook": "He estado pensando mucho en ti.",
     "paisa": "He estado pensando bastante en usted, la verdad.",
@@ -518,7 +518,7 @@
   {
     "id": "perros_playful_jealousy_01",
     "english_intent": "playfully ask who someone was talking to, implying mild jealousy",
-    "relationship": "flirting_dating",
+    "relationship": "flirty",
     "stakes": "low",
     "textbook": "¿Con quién estabas hablando? Parecía muy interesado en ti.",
     "paisa": "¿Con quién estaba hablando? Parecía muy interesado en usted, ¿eh?",

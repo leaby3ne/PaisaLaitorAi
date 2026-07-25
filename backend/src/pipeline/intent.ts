@@ -61,7 +61,7 @@ export async function extractIntent(input: string, situationId: SituationId): Pr
   }
 
   try {
-    return await generateStructuredGeminiJson(
+    const rawIntent = await generateStructuredGeminiJson(
       {
         systemInstruction:
           'Extract intent for a Spanish translation pipeline. Keep outputs concise, grounded in the provided situation profile, and avoid inventing context not implied by the input.',
@@ -76,8 +76,10 @@ export async function extractIntent(input: string, situationId: SituationId): Pr
         ].join('\n'),
         responseSchema: intentResponseSchema,
       },
-      (value) => intentSchema.parse(value),
+      (value) => value as unknown,
     );
+    const extracted: IntentResult = intentSchema.parse(rawIntent);
+    return extracted;
   } catch {
     return {
       literalMeaning: input.trim(),
