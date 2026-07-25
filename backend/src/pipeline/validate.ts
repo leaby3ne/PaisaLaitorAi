@@ -8,6 +8,10 @@ const FLIRTY_CRUDE_TERMS = ['culo', 'culito', 'cuca', 'culear', 'tirar'];
 const CASA_ESCALATION_TERMS = ['hijueputa', 'sapo', 'te casco', 'te doy'];
 const REGISTER_OVERLAP_THRESHOLD = 0.82;
 
+function shouldUseLlmValidation(): boolean {
+  return process.env.USE_LLM_VALIDATION !== 'false';
+}
+
 const llmValidationSchema = z.object({
   textbook: z.object({
     ok: z.boolean(),
@@ -216,7 +220,7 @@ async function llmValidationIssues(
   intent: IntentResult,
   tiers: Record<TierId, TierResult>,
 ): Promise<ValidationIssue[]> {
-  if (!isGeminiConfigured()) {
+  if (!isGeminiConfigured() || !shouldUseLlmValidation()) {
     return [];
   }
 
@@ -272,7 +276,7 @@ async function repairTier(
   payload: ValidateTiersInput,
   current: TierResult,
 ): Promise<TierResult | null> {
-  if (!isGeminiConfigured()) {
+  if (!isGeminiConfigured() || !shouldUseLlmValidation()) {
     return null;
   }
 
@@ -333,6 +337,15 @@ export async function validateTiers(input: ValidateTiersInput): Promise<Validati
       };
       repairedTiers.push(tier);
     }
+  }
+
+  // Fast path: when nothing failed initial validation, skip the second validation pass.
+  if (combinedIssues.length === 0) {
+    return {
+      tiers: workingTiers,
+      issues: [],
+      repairedTiers,
+    };
   }
 
   const postRepairDeterministic = (Object.entries(workingTiers) as [TierId, TierResult][])

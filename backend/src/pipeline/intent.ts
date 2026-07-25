@@ -3,6 +3,10 @@ import { generateStructuredGeminiJson, isGeminiConfigured } from '../llm/gemini.
 import type { IntentResult, SituationId } from '../types.js';
 import { z } from 'zod';
 
+function shouldUseLlmIntent(): boolean {
+  return process.env.USE_LLM_INTENT !== 'false';
+}
+
 const intentSchema = z.object({
   literalMeaning: z.string().min(1),
   speechAct: z.string().min(1),
@@ -45,7 +49,7 @@ function inferConfidenceFromInput(input: string, situationId: SituationId): 'low
 export async function extractIntent(input: string, situationId: SituationId): Promise<IntentResult> {
   const profile = getSituationProfile(situationId);
 
-  if (!isGeminiConfigured()) {
+  if (!isGeminiConfigured() || !shouldUseLlmIntent()) {
     return {
       literalMeaning: input.trim(),
       speechAct: 'translation_request',

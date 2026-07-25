@@ -1,0 +1,31 @@
+Habla Real - Project Requirements
+
+Tooling
+- Node.js 20+
+- npm 10+
+- Git
+
+Backend Requirements (backend/.env)
+- PORT=3001
+- GEMINI_API_KEY=<required for live LLM generation>
+- GEMINI_MODEL=gemini-2.5-flash (optional; default exists in code)
+- OPENAI_API_KEY=<required for /api/transcribe>
+- ELEVENLABS_API_KEY=<required for /api/tts>
+- ELEVENLABS_VOICE_ID=<required unless tier-specific voice IDs are set>
+- ELEVENLABS_VOICE_ID_TEXTBOOK=<optional>
+- ELEVENLABS_VOICE_ID_PAISA=<optional>
+- ELEVENLABS_VOICE_ID_NEA=<optional>
+- ELEVENLABS_MODEL_ID=eleven_multilingual_v2 (optional)
+- FRONTEND_ORIGIN=http://localhost:5183
+
+Frontend Requirements (frontend/.env)
+- VITE_API_BASE_URL=http://localhost:3001
+
+Install Commands
+- Backend: cd backend && npm install
+- Frontend: cd frontend && npm install
+
+Validation Commands
+- Backend build: cd backend && npm run build
+- Eval suite: cd backend && npm run eval
+- Smoke suite: cd backend && npm run smoke
