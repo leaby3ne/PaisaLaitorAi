@@ -194,6 +194,7 @@ export async function generateTiers(
           '- usedLexicon values must be exact lowercase tokens from the allowed lexicon list.',
           '- Nea must be clearly distinct from paisa, not just paisa plus one slang word.',
           '- For flirting situations, keep tone charming and consensual, not explicit or crude.',
+          '- Keep explanation to one short sentence (under 20 words). Keep appropriateWhen and avoidWhen to a single short phrase each (under 12 words). Do not write multi-clause justifications.',
           'Retrieved examples:',
           JSON.stringify(
             retrieved.map((entry) => ({

@@ -1,5 +1,5 @@
 import { getSituationProfile } from '../corpus/situations.js';
-import { generateStructuredGeminiJson, isGeminiConfigured } from '../llm/gemini.js';
+import { generateStructuredGeminiJson, getFastGeminiModel, isGeminiConfigured } from '../llm/gemini.js';
 import type { IntentResult, SituationId } from '../types.js';
 import { z } from 'zod';
 
@@ -75,6 +75,7 @@ export async function extractIntent(input: string, situationId: SituationId): Pr
           'Set contextConfidence to low/medium/high according to how clear the social context is.',
         ].join('\n'),
         responseSchema: intentResponseSchema,
+        model: getFastGeminiModel(),
       },
       (value) => value as unknown,
     );

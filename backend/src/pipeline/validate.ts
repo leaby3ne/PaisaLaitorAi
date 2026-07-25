@@ -1,5 +1,5 @@
 import { getGroundingLexicon } from '../corpus/retrieval.js';
-import { generateStructuredGeminiJson, isGeminiConfigured } from '../llm/gemini.js';
+import { generateStructuredGeminiJson, getFastGeminiModel, isGeminiConfigured } from '../llm/gemini.js';
 import type { IntentResult, PhraseBankEntry, SituationId, TierId, TierResult, ValidationIssue, ValidationResult } from '../types.js';
 import { z } from 'zod';
 
@@ -254,6 +254,7 @@ async function llmValidationIssues(
           'Issue examples: meaning_drift, unnatural_phrase, risky_for_context, caricatured_slang, weak_explanation.',
         ].join('\n'),
         responseSchema: llmValidationResponseSchema,
+        model: getFastGeminiModel(),
       },
       (value) => llmValidationSchema.parse(value),
     );
@@ -356,6 +357,7 @@ async function repairTier(
           'Use only retrieved-grounded slang. If no grounded slang fits, return natural conversational Spanish with usedLexicon [].',
           'Every usedLexicon item must be present in the translation text exactly (lowercase token match).',
           'If tier is nea, include specific appropriateWhen and avoidWhen guidance.',
+          'Keep explanation to one short sentence (under 20 words).',
           tier === 'textbook'
             ? 'Textbook must be standard, neutral Spanish suitable for a language-learning textbook: no regional slang, no casual attention-getting interjections (e.g. "oye", "parce", "ey", "quiubo"), and no informal tag-questions like "o qué". Prefer clear, grammatically complete phrasing (e.g. "¿Vienes o no?" not "¿Vas a venir o qué?").'
             : '',

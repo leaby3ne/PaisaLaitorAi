@@ -4,6 +4,15 @@ export function getGeminiModel(): string {
   return process.env.GEMINI_MODEL ?? 'gemini-2.5-flash';
 }
 
+// Judgment tasks (intent extraction, validation) don't need the main model's heavier reasoning
+// and aren't shown few-shot translation examples to copy from, so a lighter/faster model is safe here.
+// Tasks that generate translation text from retrieved examples (generation, repair) should keep
+// using getGeminiModel() instead — testing showed lighter models are prone to copying those examples
+// verbatim instead of translating the actual input.
+export function getFastGeminiModel(): string {
+  return process.env.GEMINI_MODEL_FAST ?? 'gemini-3.5-flash-lite';
+}
+
 export function isGeminiConfigured(): boolean {
   return Boolean(process.env.GEMINI_API_KEY);
 }
@@ -31,6 +40,7 @@ interface GeminiStructuredJsonRequest {
   prompt: string;
   responseSchema: Record<string, unknown>;
   temperature?: number;
+  model?: string;
 }
 
 async function postGemini(request: GeminiStructuredJsonRequest): Promise<unknown> {
@@ -40,7 +50,7 @@ async function postGemini(request: GeminiStructuredJsonRequest): Promise<unknown
     throw new Error('GEMINI_API_KEY is not configured.');
   }
 
-  const model = getGeminiModel();
+  const model = request.model ?? getGeminiModel();
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
   const response = await fetch(endpoint, {
