@@ -74,6 +74,7 @@ export default function App() {
     try {
       const payload = await translateText({ input: phrase, situationId });
       setResults(payload);
+      setInputMode(source);
       setActiveTier('paisa');
       setScreen('results');
     } catch (caughtError) {
@@ -327,10 +328,42 @@ export default function App() {
                 )}
               </AnimatePresence>
 
+              <AnimatePresence>
+                {isLoading ? (
+                  <motion.div
+                    className="generating-card"
+                    role="status"
+                    aria-live="polite"
+                    initial={{ opacity: 0, y: 14, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -10, scale: 0.98 }}
+                    transition={{ duration: 0.28, ease: 'easeOut' }}
+                  >
+                    <div>
+                      <p className="section-title">Generating</p>
+                      <strong>Building translated cards</strong>
+                    </div>
+                    <div className="loading-dots" aria-hidden="true">
+                      <span />
+                      <span />
+                      <span />
+                    </div>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+
               <div className="situation-section">
                 <div className="section-heading">
                   <p className="section-title">Situation</p>
-                  <span>Pick the context</span>
+                  <span className="slider-hint">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m15 6-6 6 6 6" />
+                    </svg>
+                    Pick the context
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m9 6 6 6-6 6" />
+                    </svg>
+                  </span>
                 </div>
                 <SituationChips options={SITUATIONS} value={situationId} onChange={setSituationId} />
               </div>
@@ -346,7 +379,9 @@ export default function App() {
             <motion.section key="results" className="screen results-screen" aria-labelledby="results-title" {...screenMotion}>
             <div className="top-bar">
               <button type="button" className="icon-button" onClick={() => setScreen('translate')} aria-label="Back to phrase editor">
-                Back
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M15 6 9 12l6 6" />
+                </svg>
               </button>
               <div className="result-heading">
                 <p className="eyebrow">{selectedSituation.label}</p>
@@ -354,14 +389,86 @@ export default function App() {
               </div>
             </div>
 
-            <div className="voice-hero">
-              <p>I am listening for intent and register.</p>
-              <div className="waveform" aria-hidden="true">
-                {WAVE_BARS.map((height, index) => (
-                  <span key={index} style={{ height: `${height}px`, animationDelay: `${index * 45}ms` }} />
-                ))}
-              </div>
-            </div>
+              <AnimatePresence mode="wait" initial={false}>
+                {inputMode === 'voice' ? (
+                  <motion.div
+                    key="results-voice-input"
+                    className="voice-recorder-card compact"
+                    aria-label="Voice input recorder"
+                    initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -12, scale: 0.98 }}
+                    transition={{ duration: 0.3, ease: 'easeOut' }}
+                  >
+                    <span className="recording-time">
+                      {isTranscribing ? 'Transcribing...' : isRecording ? 'Listening...' : 'Tap mic to translate again'}
+                    </span>
+                    <div className="reference-wave" aria-hidden="true">
+                      {WAVE_BARS.map((height, index) => (
+                        <span
+                          key={index}
+                          style={{
+                            height: `${height}px`,
+                            animationDelay: `${index * 42}ms`,
+                          }}
+                        />
+                      ))}
+                    </div>
+                    {input ? <p className="captured-phrase">{input}</p> : null}
+                    <div className="recorder-actions">
+                      <button type="button" aria-label="Clear phrase" onClick={() => setInput('')}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M6 6l12 12" />
+                          <path d="M18 6 6 18" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        className={isRecording ? 'recording' : ''}
+                        aria-label={isRecording ? 'Stop recording' : 'Start recording'}
+                        disabled={isTranscribing}
+                        onClick={handleMicToggle}
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 14a4 4 0 0 0 4-4V7a4 4 0 0 0-8 0v3a4 4 0 0 0 4 4Z" />
+                          <path d="M5 10a7 7 0 0 0 14 0" />
+                          <path d="M12 17v4" />
+                          <path d="M8.5 21h7" />
+                        </svg>
+                      </button>
+                      <button type="button" aria-label="Translate phrase" disabled={isLoading || isTranscribing} onClick={handleVoiceConfirm}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="m5 12 4 4L19 6" />
+                        </svg>
+                      </button>
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="results-text-input"
+                    className="input-card text-input-card compact"
+                    initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -12, scale: 0.98 }}
+                    transition={{ duration: 0.3, ease: 'easeOut' }}
+                  >
+                    <label className="section-title" htmlFor="results-phrase-input">
+                      Type the English phrase
+                    </label>
+                    <textarea
+                      id="results-phrase-input"
+                      value={input}
+                      onChange={(event) => setInput(event.target.value)}
+                      placeholder="Type what you want to say..."
+                    />
+                    <div className="actions">
+                      <button type="button" className="primary-button" disabled={isLoading} onClick={() => handleTranslate(input, 'text')}>
+                        {isLoading ? 'Translating...' : 'Traducir'}
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
             {results.lowConfidence ? (
               <div className="banner">Assuming casual context. Adjust the situation if needed.</div>
@@ -381,20 +488,18 @@ export default function App() {
               ))}
             </div>
 
-            <section className="cards-grid" aria-live="polite">
-              {TIERS.map((tier, index) => (
+              <section className="cards-grid" aria-live="polite">
                 <TierCard
-                  key={tier}
-                  tier={tier}
-                  result={results.tiers[tier]}
-                  isActive={activeTier === tier}
-                  index={index}
-                  isLoadingAudio={loadingAudioTier === tier}
-                  onFocus={() => setActiveTier(tier)}
+                  key={activeTier}
+                  tier={activeTier}
+                  result={results.tiers[activeTier]}
+                  isActive
+                  index={0}
+                  isLoadingAudio={loadingAudioTier === activeTier}
+                  onFocus={() => setActiveTier(activeTier)}
                   onListen={handleListen}
                 />
-              ))}
-            </section>
+              </section>
             </motion.section>
           ) : null}
         </AnimatePresence>
