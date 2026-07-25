@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for AI coding agents (Claude Code, Copilot, etc.) working in this repo. Read `product-proposal.md` first — it has the full rationale behind the choices below. This file is the enforceable subset. See `BUILD_PLAN.md` for the two-engineer build sequence and checkpoints if you're building this from scratch.
+Instructions for AI coding agents (Claude Code, Copilot, etc.) working in this repo. Read `product-proposal.md` first — it has the full rationale behind the choices below. This file is the enforceable subset. See `BUILD_PLAN.md` for the three-team build sequence, file ownership map, and checkpoints if you're building this from scratch.
 
 ## Project in one line
 

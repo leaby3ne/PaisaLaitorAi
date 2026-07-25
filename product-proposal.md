@@ -167,7 +167,7 @@ Run this by hand, ideally with a native Paisa speaker's eyes on it. This is the 
 
 ## 13. Build plan
 
-See [`BUILD_PLAN.md`](./BUILD_PLAN.md) for the detailed execution plan — phase-by-phase task breakdown for a two-engineer parallel build (frontend/backend split, near-zero file conflicts), the frozen API contract both sides build against, and checkpoints for verifying the app actually works end-to-end at each stage rather than discovering integration gaps at the end.
+See [`BUILD_PLAN.md`](./BUILD_PLAN.md) for the detailed execution plan — phase-by-phase task breakdown for a three-team parallel build (UI, translation core, and platform/deployment), the frozen API contract, the full feature and endpoint inventory, the file-purpose map, and checkpoints for verifying the app actually works end-to-end at each stage rather than discovering integration gaps at the end.
 
 ## 14. Post-hackathon roadmap
 

@@ -1,32 +1,60 @@
-# Build Plan — Two-Engineer Parallel Build
+# Build Plan — Three-Team Parallel Build
 
-How to build Habla Real from an empty repository with two engineers working in parallel, with minimal blocking and near-zero file conflicts. Read `product-proposal.md` for the *why*; this document is the *how* and *in what order*.
+How to build Habla Real from an empty repository with three teams working in parallel, with minimal blocking and minimal merge conflicts. Read `product-proposal.md` for the why; this document is the execution plan, ownership map, feature list, endpoint contract, and deployment sequence.
 
 ## The split
 
-**Engineer A owns `/backend`. Engineer B owns `/frontend`.** That's the whole allocation strategy, and it's deliberate:
+Use directory ownership first, then phase gates for the small shared seams.
 
-- The two directories share almost no files — normal work by each engineer touches zero lines the other engineer touches, so there is close to nothing to merge-conflict over.
-- The only thing that couples them is the HTTP/JSON contract between the two, which is small, gets fixed once at the very start (Phase 0), and rarely changes after that.
-- Each side can be fully built and tested in isolation: backend via `curl`/the eval script, frontend against a mocked API response matching the frozen contract. Neither engineer is ever blocked waiting on the other's code to exist — only, briefly, on the other's *interface* being agreed.
+- **UI team owns `/frontend`.** They build the interface, state flow, audio UX, and all client-side error handling.
+- **Team 2 owns the translation core in `/backend/src/{pipeline,corpus,llm}` plus `backend/src/types.ts` and `backend/src/routes/translate.ts`.** They own intent extraction, retrieval, generation, validation, repair, and the translate contract.
+- **Team 3 owns backend integration and delivery in `backend/src/routes/{transcribe.ts,tts.ts}`, `backend/src/{cache,app.ts,index.ts,logging.ts}`, `/backend/eval`, and deployment config.** They own STT, TTS, caching, eval runners, health checks, app wiring, and Vercel deployment.
 
-This mirrors the actual repo layout enforced in `AGENTS.md`: frontend never touches pipeline logic, backend never renders UI. If you're tempted to split some other way (e.g. "person 1 does prompts, person 2 does everything else"), don't — any split that puts two people's hands in `/backend/src/pipeline` at the same time reintroduces the conflict surface this plan is designed to avoid.
+That split is deliberate:
 
-Work is roughly even: the backend side carries the LLM pipeline (harder, more iterative, more novel) but less UI surface; the frontend side carries less novel logic but real complexity in audio capture, async state, and error handling. Neither person is idle waiting on the other after Phase 0.
+- The UI team stays entirely out of backend files.
+- Team 2 and Team 3 both work in `/backend`, but in different subtrees with one explicit seam: Team 2 exports pure translation logic; Team 3 mounts it into the app and deploys it.
+- The main conflict risk becomes the request/response contract, so that contract is frozen first and changed only by explicit joint decision.
+
+Do not split by "prompts vs backend" or "frontend plus some backend." That creates overlap in the exact files most likely to churn.
+
+## Full feature list
+
+This is the complete planned feature surface for the hackathon build. Anything not listed here is out of scope unless deliberately added later.
+
+1. Text input for English phrases.
+2. Situation chips for `Problemas en casa`, `Con un parcero`, `Resolviendo vueltas`, `Tirar los perros`, and `Otros`.
+3. Optional voice input using Whisper STT.
+4. Intent extraction with `{ literal_meaning, speech_act, relationship, desired_tone, risk, context_confidence }`.
+5. Retrieval from a curated phrase bank filtered by situation tags.
+6. One grounded generation call that returns `Textbook`, `Paisa`, and `Nea` tiers together.
+7. Per-tier explanations and `usedLexicon` traceability.
+8. `appropriateWhen` and `avoidWhen` guidance for risky registers.
+9. Low-confidence UI banner when situation inference is uncertain.
+10. Deterministic validation checks before rendering output.
+11. Targeted LLM validation and single-tier repair when needed.
+12. Safe fallback to plain natural Spanish when regional wording is not well grounded.
+13. Three result cards in the frontend.
+14. On-demand TTS playback per card.
+15. Translation caching and audio caching.
+16. Structured request logging for retrieval, validation, and repair outcomes.
+17. Eval runner plus curated evaluation cases.
+18. Vocabulary smoke test coverage for common demo scenarios.
+19. Responsive UI and inline error states for every async path.
+20. Deployment to Vercel with separate frontend and backend projects.
 
 ## Ground rules
 
-1. **Contract changes are joint decisions, made synchronously.** If either engineer needs to change a field in the shared request/response shape after Phase 0, that's a 2-minute conversation before either of you touches code — not a silent edit discovered at integration time.
-2. **Types are duplicated, not shared, by design.** `backend/src/types.ts` and `frontend/src/lib/types.ts` are two separate files with the same shapes. This is intentional (see `AGENTS.md` § Style) — a shared `/shared` package would be one more place for both engineers' edits to collide. Keeping them separate means each engineer's file only ever has one author.
-3. **Branch per phase, not per person.** `git checkout -b phase-1`, both engineers commit to it (in their own directories), merge to `main` at the checkpoint. This keeps `main` always in a demoable state and gives you a natural rollback point if a phase goes sideways.
-4. **Never commit real API keys.** `.env` is gitignored from the first commit (see Phase 0) — only `.env.example` with empty values is tracked.
-5. **A checkpoint isn't done until both people have seen it work**, live, in a browser or terminal — not "I'm pretty sure it works," an actual run.
+1. **Contract changes are joint decisions, made synchronously.** If any team needs to change a request or response field after Phase 0, stop and agree first.
+2. **Types are duplicated, not shared, by design.** `backend/src/types.ts` and `frontend/src/lib/types.ts` intentionally mirror each other instead of importing from a shared package.
+3. **App bootstrap has one owner.** Team 3 owns `backend/src/app.ts` and `backend/src/index.ts`. Team 2 should export pure functions and routers that Team 3 mounts.
+4. **Deployment config has one owner.** Team 3 owns Vercel config, environment-variable checklists, and release smoke tests.
+5. **Never commit real API keys.** Commit `.env.example`, not `.env`.
+6. **Each checkpoint requires a live run.** A phase is not done because code compiles; it is done when the feature works in browser or terminal.
 
----
+## Phase 0 — Contract Freeze And Ownership Map (all teams, ~45 min)
 
-## Phase 0 — Contract Freeze (together, ~30 min)
-
-Do this part in the same room/call. Everything after this is parallel.
+Do this together before anyone branches off.
 
 ### Repo scaffold
 
@@ -38,13 +66,13 @@ npm create vite@latest frontend -- --template react-ts
 cd frontend && npm install react react-dom && cd ..
 
 # Backend
-mkdir -p backend/src/{routes,pipeline,corpus,cache,llm} backend/eval
+mkdir -p backend/src/{routes,pipeline,corpus,cache,llm} backend/eval backend/api
 cd backend && npm init -y && cd ..
 ```
 
-Set `"type": "module"` in `backend/package.json` — the whole backend is ESM, and every relative import needs a `.js` extension in TypeScript source (Node's ESM resolution requires it even though the files are `.ts`).
+Set `"type": "module"` in `backend/package.json`. The backend is ESM, so relative TypeScript imports use `.js` extensions.
 
-Root `.gitignore` (write this before the first commit, not after):
+Root `.gitignore`:
 
 ```gitignore
 node_modules
@@ -53,7 +81,7 @@ dist-ssr
 *.local
 .DS_Store
 
-# Secrets — never commit real API keys
+# Secrets
 .env
 .env.*
 !.env.example
@@ -70,11 +98,9 @@ export default defineConfig({
 })
 ```
 
-Do this now, not later. The backend's CORS will be locked to one origin (`http://localhost:5183`) — if the frontend ever starts on Vite's default `5173` instead (easy to do by running plain `npm run dev` without a port flag), every request silently fails CORS with a generic "Failed to fetch" that gives no hint the port is the problem. Pinning the port in config means `npm run dev` always does the right thing, no flag to remember.
+### API and endpoint contract
 
-### The API contract
-
-This is the one artifact both engineers must agree on before splitting up. Write it down (in this file, a shared doc, whatever) and treat it as frozen for Phase 1:
+Freeze this contract before splitting work.
 
 ```ts
 type SituationId = 'casa' | 'parcero' | 'vueltas' | 'perros' | 'otros';
@@ -84,173 +110,265 @@ interface TierResult {
   translation: string;
   explanation: string;
   usedLexicon: string[];
-  appropriateWhen?: string;   // paisa/nea only
-  avoidWhen?: string;         // paisa/nea only
+  appropriateWhen?: string;
+  avoidWhen?: string;
 }
 
-// POST /api/translate
 interface TranslateRequestBody {
   input: string;
   situationId: SituationId;
 }
+
 interface TranslateResponseBody {
   tiers: Record<TierId, TierResult>;
-  lowConfidence: boolean;   // true => show "assuming this is casual — tap to adjust"
+  lowConfidence: boolean;
 }
 
-// POST /api/transcribe — multipart/form-data, field name "audio"
 interface TranscribeResponseBody {
   text: string;
 }
 
-// POST /api/tts
 interface TtsRequestBody {
   text: string;
   tier: TierId;
 }
-// response: audio/mpeg binary, not JSON
 ```
 
-Also agree on:
-- **Base URL / port:** backend on `3001`, frontend on `5183`, frontend reads the backend URL from `VITE_API_BASE_URL`.
-- **Error shape:** every non-2xx response is JSON `{ error: string, message?: string }`. The frontend renders `message ?? error` in an inline banner — never a silent failure, never a raw stack trace to the user.
-- **The five situation chips and their labels** (`casa` = "Problemas en casa", `parcero` = "Con un parcero", `vueltas` = "Resolviendo vueltas", `perros` = "Tirar los perros", `otros` = "Otros") — Engineer B needs these for the UI, Engineer A needs them for the corpus tags. Get this list correct now; changing a chip's underlying id later touches both sides.
+Endpoint inventory:
 
-Once this is written down, split up. Engineer A creates `backend/src/types.ts` with these interfaces; Engineer B creates the matching `frontend/src/lib/types.ts`. From here, neither engineer needs anything from the other until Checkpoint 1.
+| Endpoint | Method | Purpose | Request | Response | Owner |
+| --- | --- | --- | --- | --- | --- |
+| `/health` | `GET` | Smoke check for local/dev/prod backend health | none | `{ ok: true }` | Team 3 |
+| `/api/translate` | `POST` | Main text translation pipeline | `TranslateRequestBody` | `TranslateResponseBody` | Team 2 |
+| `/api/transcribe` | `POST` | Speech-to-text from mic upload | multipart `audio` file | `TranscribeResponseBody` | Team 3 |
+| `/api/tts` | `POST` | Text-to-speech for a selected tier | `TtsRequestBody` | `audio/mpeg` | Team 3 |
 
-### Secrets checklist
+Error contract for every non-2xx response:
 
-Both `backend/.env.example` and `backend/.env` (gitignored) should list every key you'll need, filled with placeholders in the example:
+```ts
+interface ErrorResponseBody {
+  error: string;
+  message?: string;
+}
+```
+
+### File-purpose inventory
+
+This repo is TypeScript-first, so the canonical file-purpose map is for `.ts` and `.json` files rather than `.py`. If a Python utility is added later, document it the same way before handing it off.
+
+| File | Purpose | Owner |
+| --- | --- | --- |
+| `frontend/src/App.tsx` | Top-level app state, loading/error flow, card rendering | UI team |
+| `frontend/src/lib/types.ts` | Frontend copy of API contract types | UI team |
+| `frontend/src/lib/api.ts` | Typed HTTP wrappers for translate, transcribe, and TTS | UI team |
+| `frontend/src/components/*` | Situation chips, input form, mic controls, tier cards, banners | UI team |
+| `backend/src/types.ts` | Backend copy of API contract types | Team 2 |
+| `backend/src/llm/gemini.ts` | Gemini structured-output wrapper | Team 2 |
+| `backend/src/corpus/situations.ts` | Situation chip to `{ relationship, stakes, tone, label }` map | Team 2 |
+| `backend/src/corpus/phrase-bank.json` | Grounding examples for Paisa and Nea generation | Team 2 |
+| `backend/src/corpus/retrieval.ts` | Filter and rank phrase-bank examples | Team 2 |
+| `backend/src/pipeline/intent.ts` | Structured intent extraction | Team 2 |
+| `backend/src/pipeline/generate.ts` | One-call three-tier generation | Team 2 |
+| `backend/src/pipeline/validate.ts` | Deterministic validation plus LLM validator | Team 2 |
+| `backend/src/pipeline/index.ts` | End-to-end translate pipeline orchestration | Team 2 |
+| `backend/src/routes/translate.ts` | HTTP route for `/api/translate` | Team 2 |
+| `backend/src/routes/transcribe.ts` | Whisper upload handling and retry behavior | Team 3 |
+| `backend/src/routes/tts.ts` | ElevenLabs synthesis and audio response | Team 3 |
+| `backend/src/cache/index.ts` | Translation/audio cache helpers | Team 3 |
+| `backend/src/logging.ts` | Structured request logging | Team 3 |
+| `backend/src/app.ts` | Express app assembly shared by local server and Vercel | Team 3 |
+| `backend/src/index.ts` | Local development server entrypoint | Team 3 |
+| `backend/api/index.ts` | Vercel serverless entrypoint importing `app.ts` | Team 3 |
+| `backend/eval/cases.json` | Main evaluation set | Team 3 |
+| `backend/eval/vocab-cases.json` | Demo-oriented vocabulary smoke tests | Team 3 |
+| `backend/eval/run-eval.ts` | Eval runner script | Team 3 |
+| `backend/eval/run-smoke.ts` | Fast smoke test runner | Team 3 |
+| `frontend/.env.example` | Frontend runtime environment template | UI team |
+| `backend/.env.example` | Backend runtime environment template | Team 3 |
+| `frontend/vercel.json` or project settings | Frontend Vercel build config | UI team + Team 3 review |
+| `backend/vercel.json` or project settings | Backend Vercel routing/runtime config | Team 3 |
+
+### Shared environment variables
+
+`backend/.env.example`
 
 ```env
 PORT=3001
 GEMINI_API_KEY=
-GEMINI_MODEL=            # optional, defaults to gemini-2.5-flash
-OPENAI_API_KEY=          # Whisper STT
+GEMINI_MODEL=
+OPENAI_API_KEY=
 ELEVENLABS_API_KEY=
 ELEVENLABS_VOICE_ID=
 FRONTEND_ORIGIN=http://localhost:5183
 ```
 
-Get real keys provisioned now (Google AI Studio for Gemini, OpenAI platform, ElevenLabs) — don't let key provisioning become a Phase 2 blocker for whoever needs STT/TTS.
+`frontend/.env.example`
 
-**Phase 0 exit criteria:** repo pushed with the scaffold above, `.gitignore` committed before any `.env`, contract types exist verbatim in both `backend/src/types.ts` and `frontend/src/lib/types.ts`, both engineers have working API keys.
+```env
+VITE_API_BASE_URL=http://localhost:3001
+```
 
----
+**Phase 0 exit criteria:** scaffold committed, types frozen in both apps, file ownership agreed, local ports fixed, and every required environment variable documented.
 
 ## Phase 1 — Vertical Slice (parallel, ~90 min)
 
-Goal: by the end of this phase, a real translation request works end-to-end in a browser. Nothing fancy yet — one generation call, no repair, no voice, a small corpus.
+Goal: text translation works end to end in the browser, with the UI using the real backend route.
 
-### Engineer A (backend) — build the minimum real pipeline
+### UI team
 
-1. `backend/src/llm/gemini.ts` — Gemini client wrapper. Use `@google/genai`, model `gemini-2.5-flash`. Build one helper, `generateStructured(schema, systemPrompt, userContent)`, that converts a Zod schema to JSON Schema (`z.toJSONSchema(schema, { target: 'draft-7' })`), passes it as `config.responseJsonSchema` with `responseMimeType: 'application/json'`, and re-validates the response against the same Zod schema before returning — never trust the model's schema adherence blindly.
-   - **Set `thinkingConfig: { thinkingBudget: 0 }` from the start.** Gemini 2.5's default extended-thinking step adds several seconds of latency per call with no quality benefit on tasks this schema-constrained and example-grounded. This is a default worth getting right on the first call, not discovering after profiling a slow demo.
-2. `backend/src/corpus/situations.ts` — the `SituationId → {relationship, stakes, tone, label}` tag map, using the five chips agreed in Phase 0.
-3. `backend/src/corpus/phrase-bank.json` — seed with 4-6 entries per situation (16-24 total) to start; this grows in Phase 3. Each entry: `id`, `english_intent`, `relationship`, `stakes`, `textbook`, `paisa`, `nea`, optional `notes.register_warning`.
-4. `backend/src/corpus/retrieval.ts` — `retrieveExamples(input, situationId, limit=6)`: filter the corpus by `relationship` tag, rank by token-overlap between `input` and each entry's `english_intent`, return the top `limit`. This is intentionally simple (no embeddings, no vector DB) — see `product-proposal.md` §6 for why that's the right call at this corpus size.
-5. `backend/src/pipeline/intent.ts` — `extractIntent(input, situationId) → Intent`, one Gemini call, structured output matching the schema in `product-proposal.md` §5.
-6. `backend/src/pipeline/generate.ts` — `generateTiers(input, intent, situationId, retrieved) → Generation`, one Gemini call producing all three tiers. The system prompt must state explicitly: don't force a regionalism that doesn't fit; ground Paisa/Nea vocabulary only in the retrieved examples; Nea is a distinct register, not "Paisa plus slang." (Full rules: `AGENTS.md` § Non-negotiable design constraints.)
-7. `backend/src/pipeline/index.ts` — wire `extractIntent → retrieveExamples → generateTiers` into `runPipeline(input, situationId) → TranslateResponseBody`. Skip validation/repair for this phase — that's Phase 2.
-8. `backend/src/routes/translate.ts` + `backend/src/index.ts` — Express app, CORS locked to `FRONTEND_ORIGIN`, `POST /api/translate` calling `runPipeline`, a `GET /health` for smoke-testing.
+1. Build the main app shell, textarea, situation chips, translate button, loading state, and result cards in `frontend/src/App.tsx` and `frontend/src/components/*`.
+2. Implement `frontend/src/lib/api.ts` using the frozen contract.
+3. Start with hardcoded mock `TranslateResponseBody` data so the UI can be completed before backend integration.
+4. Add inline error banners and empty-input handling from the start.
 
-**Test with `curl`, not a browser** — you don't need Engineer B's UI to validate any of this:
+### Team 2
 
-```bash
-curl -X POST http://localhost:3001/api/translate \
-  -H "Content-Type: application/json" \
-  -d '{"input":"turn the music down, this is like the third time","situationId":"casa"}'
-```
+1. Implement `backend/src/llm/gemini.ts` with structured JSON output and server-side schema validation.
+2. Implement `backend/src/corpus/situations.ts` and seed `backend/src/corpus/phrase-bank.json`.
+3. Implement `backend/src/corpus/retrieval.ts`.
+4. Implement `backend/src/pipeline/intent.ts`.
+5. Implement `backend/src/pipeline/generate.ts`.
+6. Implement `backend/src/pipeline/index.ts` with `extractIntent -> retrieveExamples -> generateTiers`.
+7. Implement `backend/src/routes/translate.ts`.
 
-### Engineer B (frontend) — build the full UI against mock data
+### Team 3
 
-1. `frontend/src/lib/types.ts` — the contract types from Phase 0.
-2. `frontend/src/lib/api.ts` — `translate()`, `transcribe()`, `synthesize()` functions matching the contract, each a plain `fetch` against `VITE_API_BASE_URL`. Build these against the real contract even though the backend doesn't exist yet — they're just typed fetch wrappers.
-3. `frontend/src/App.tsx` — the full app: landing screen, main input screen (textarea, mic button, situation chips, Traducir button), loading state, results screen (three tier cards, risky-usage banner on Nea, low-confidence banner). Build this against **hardcoded mock data matching `TranslateResponseBody`** — don't wait for Engineer A's endpoint to exist. Swap the mock for a real `translate()` call as the very last step of this phase.
-4. Error handling from the start, not bolted on later: every API call site needs a try/catch that renders an inline error banner with the server's `message`, not a console-only failure.
+1. Implement `backend/src/app.ts` and mount a placeholder `translateRouter` from Team 2 plus `GET /health`.
+2. Implement `backend/src/index.ts` so the backend runs locally on port `3001`.
+3. Add shared backend error handling and JSON error shape enforcement.
+4. Create `backend/api/index.ts` as the future Vercel adapter, even if deployment is not wired yet.
+5. Keep logging lightweight but present, so Team 2 can see request flow while iterating.
 
-**Test against your own mock**, then only switch to the real backend at the checkpoint below.
+### Checkpoint 1 (all teams, ~15 min)
 
-### Checkpoint 1 (together, ~15 min)
+- [ ] Browser flow works for typed input using the real `/api/translate` endpoint.
+- [ ] UI no longer depends on mock translation data.
+- [ ] `curl` against `/health` and `/api/translate` succeeds.
+- [ ] Zero conflicts appear outside the agreed ownership seams.
 
-Point the frontend's `translate()` at the real backend (`VITE_API_BASE_URL=http://localhost:3001`, frontend on `5183`, backend `FRONTEND_ORIGIN=http://localhost:5183`). Run both dev servers. In an actual browser:
+## Phase 2 — Robust Translation Plus Voice (parallel, ~90 min)
 
-- [ ] Enter a phrase, pick a situation chip, hit Traducir
-- [ ] Loading state shows, then three real (not mocked) tiers render
-- [ ] Malformed/oversized input shows a clean error banner, not a crash
-- [ ] `git merge` both branches into `main` — confirm there are zero conflicting files (if there are, something crossed the ownership boundary; fix the boundary, not just the conflict)
+Goal: the pipeline validates itself, voice input works, and each result card can speak.
 
-If this works, every subsequent phase is lower-risk — the hardest coupling point (the contract) is proven correct under a real network call.
+### UI team
 
----
+1. Add mic recording with `getUserMedia` and `MediaRecorder`.
+2. Wire transcription results back into the input field.
+3. Add per-tier Listen buttons with disabled/loading states.
+4. Add visible handling for mic denial, transcription failure, and TTS failure.
 
-## Phase 2 — Voice + Robustness (parallel, ~90 min)
+### Team 2
 
-Goal: full voice input/output, and generation that self-corrects instead of shipping a bad tier.
+1. Implement `backend/src/pipeline/validate.ts` for deterministic checks and targeted LLM validation.
+2. Add single-tier repair behavior.
+3. Update `backend/src/pipeline/index.ts` to validate after generation and repair failing tiers only.
+4. Add the low-confidence behavior when inferred situation confidence is weak.
 
-### Engineer A (backend) — validation, repair, voice endpoints, caching
+### Team 3
 
-1. `backend/src/pipeline/validate.ts`:
-   - Deterministic checks (no LLM call, pure code): Paisa/Nea aren't near-duplicates (word-overlap threshold), every term in a tier's `usedLexicon` actually appears in its translation, a blocked-term list, a Nea slang-density cap.
-   - One Gemini call producing a verdict per tier (`meaning_preserved`, `register_appropriate_for_context`, `sounds_constructed_not_conversational`, `issues`).
-   - `repairTier(...)` — regenerate a single failing tier, grounded in the same retrieved examples plus the specific issues found. Instruct it explicitly to degrade to plain natural Spanish if it can't ground a real regionalism, rather than force one.
-2. Update `pipeline/index.ts`: run validation after generation; for every tier that fails (deterministic or LLM check), repair it. **Run repairs concurrently** (`Promise.allSettled`, not a sequential loop) — a request needing all three tiers repaired shouldn't pay 3x the latency of one.
-3. `backend/src/cache/index.ts` — in-memory `Map` keyed on `hash(input + situationId)` for translations, and `hash(text + voiceId)` for synthesized audio. No Redis, no DB — see `product-proposal.md` §10.
-4. `backend/src/routes/transcribe.ts` — `multer` memory storage, forward the uploaded file to OpenAI's Whisper endpoint (`model: whisper-1`). Strip codec parameters from the incoming file's `Content-Type` before re-sending (a compound type like `audio/webm;codecs=opus` is a known trigger for non-transient 500s from some server-side multipart parsers) and retry once on a 5xx — transient failures happen and a single retry resolves most of them for free.
-5. `backend/src/routes/tts.ts` — call ElevenLabs' text-to-speech endpoint, cache the resulting audio buffer, respond `audio/mpeg`.
-6. `backend/src/logging.ts` — one structured JSON log line per translate request: `{intent, retrievedIds, deterministicIssues, validation, repairedTiers}`. This is your only observability layer at this scope, and it's enough — see `AGENTS.md` § Explicitly out of scope.
+1. Implement `backend/src/routes/transcribe.ts` using Whisper with retry on transient 5xx failures.
+2. Implement `backend/src/routes/tts.ts` using ElevenLabs and `audio/mpeg` responses.
+3. Implement `backend/src/cache/index.ts` for translation and audio caches.
+4. Extend `backend/src/logging.ts` to emit `{ intent, retrievedIds, deterministicIssues, validation, repairedTiers }`.
+5. Mount transcribe and TTS routes in `backend/src/app.ts`.
 
-### Engineer B (frontend) — audio capture, playback, and real error states
+### Checkpoint 2 (all teams, ~20 min)
 
-1. Mic recording: `navigator.mediaDevices.getUserMedia({audio: true})` → `MediaRecorder` → collect chunks in `ondataavailable` → on stop, build a `Blob` and POST to `/api/transcribe` → drop the returned text into the input field. Handle the permission-denied case with a visible message, not a silent no-op.
-2. Listen buttons: on click, POST to `/api/tts`, get back an `audio/mpeg` blob, play it via `new Audio(URL.createObjectURL(blob))`. Disable the button (don't hide it) while a request for that tier is in flight, so double-clicks don't fire duplicate requests.
-3. Every new async path from this phase needs the same error-banner treatment as Phase 1's translate errors — don't let mic/TTS failures degrade to a worse UX than a missing feature would.
+- [ ] Speak into the mic and see the transcript populate the input.
+- [ ] Translate from that transcript and render three tiers.
+- [ ] Click Listen on each tier and hear audio.
+- [ ] Trigger a validation failure and confirm repair happened in logs.
+- [ ] Kill the backend and confirm the UI shows an error banner instead of hanging.
 
-### Checkpoint 2 (together, ~15 min)
+## Phase 3 — Corpus, Eval, And UI Polish (parallel, ~75 min)
 
-- [ ] Speak into the mic → transcript appears in the input → translate → three tiers render
-- [ ] Tap Listen on each tier → audio plays
-- [ ] Force a validation failure (an input likely to trigger a crude/forced Nea generation) and confirm in the backend log that `repairedTiers` fired and the rendered result is clean
-- [ ] Kill the backend mid-session, confirm the frontend shows an error banner rather than hanging or crashing
+Goal: raise output quality and stabilize demo behavior.
 
----
+### UI team
 
-## Phase 3 — Content, Eval & Polish (parallel, ~60 min)
+1. Make the results layout responsive for laptop and phone widths.
+2. Verify keyboard flow and basic accessibility.
+3. Review every error state end to end.
+4. Add low-confidence and risky-register banners with final copy.
 
-Goal: the corpus and eval set are the actual product quality lever at this point — more so than any remaining code. Split effort accordingly.
+### Team 2
 
-### Engineer A (backend) — corpus depth and eval
+1. Expand `backend/src/corpus/phrase-bank.json` to roughly 10-12 entries per situation.
+2. Improve retrieval ranking if new corpus depth exposes weak matches.
+3. Review failures from the eval set and fix corpus or prompt issues at the source.
 
-1. Grow `phrase-bank.json` from the Phase 1 seed to ~10-12 entries per situation, covering a real range of everyday vocabulary (not just the phrases you tested with). Every Nea entry that could read as more aggressive/familiar than its situation warrants needs a `register_warning`.
-2. Once each situation's pool exceeds `retrieveExamples`' `limit`, the ranking logic actually starts mattering — sanity-check that relevant entries are being retrieved for a range of phrasings, not just near-verbatim matches.
-3. `backend/eval/cases.json` — write 15-20 cases spanning all five situations plus edge cases (very short input, ambiguous relationship, a phrase that has no natural regionalism at all). `backend/eval/run-eval.ts` runs the pipeline against every case and reports per-tier pass/fail against the same validator used in production.
-4. Run the eval set, read every failure, and decide for each one: corpus gap, prompt issue, or genuinely fine (validator being too strict). Fix corpus gaps directly; flag prompt issues for a joint look rather than tuning prompts solo under time pressure.
+### Team 3
 
-### Engineer B (frontend) — polish and cross-checks
+1. Build `backend/eval/cases.json` with at least 15-20 cases across all situations.
+2. Implement `backend/eval/run-eval.ts` and `backend/eval/run-smoke.ts`.
+3. Add deployment-ready environment-variable docs and smoke-test steps.
+4. Dry-run the Vercel backend adapter locally if possible.
 
-1. Responsive pass at common breakpoints — the results grid especially, since three cards side-by-side needs a real plan for narrow viewports.
-2. Visual QA against the original design reference, if one exists — spacing, type scale, color usage.
-3. A deliberate pass through every error path built in Phases 1-2 (network down, mic denied, empty input, 500 from each endpoint) confirming each renders a real message, not a blank state.
-4. Basic keyboard/accessibility check: can you complete a full translate flow without a mouse.
+### Checkpoint 3 (all teams, ~20 min)
 
-### Checkpoint 3 — Demo Readiness (together, ~30 min)
+- [ ] Eval runner completes and exposes no obviously fixable failures.
+- [ ] Smoke tests cover the main demo phrases.
+- [ ] UI is responsive and error states are visible.
+- [ ] No committed secrets or debug-only hacks remain.
 
-- [ ] Run `backend/eval/run-eval.ts` together, review the summary — no tier failing for an obviously fixable reason
-- [ ] Full run-through: landing → type or speak an input → pick each of the five situations at least once across a few runs → results → Listen on each tier → confirm nothing regressed from Checkpoint 2
-- [ ] `git log` sanity check — no committed secrets, no leftover debug logging left at a noisy level
-- [ ] Confirm `.env.example` in both directories lists every variable actually required, with no real keys committed anywhere in history
-- [ ] Pick 2-3 rehearsed demo phrases per situation you've verified produce clean, non-caricatured output — don't rely entirely on live improvisation for a demo
+## Phase 4 — Deployment To Vercel (Team 3 lead, all teams support, ~60 min)
 
----
+Use **two Vercel projects**, not one. That keeps frontend and backend deploys independent and reduces configuration overlap.
+
+### Frontend Vercel project
+
+- Root directory: `frontend`
+- Framework preset: Vite
+- Required env var: `VITE_API_BASE_URL=https://<backend-project>.vercel.app`
+- Owner: UI team for final browser QA, Team 3 for project setup review
+
+### Backend Vercel project
+
+- Root directory: `backend`
+- Runtime entry: `api/index.ts`
+- Purpose: thin serverless adapter that imports the Express app from `backend/src/app.ts`
+- Required env vars: `GEMINI_API_KEY`, `GEMINI_MODEL`, `OPENAI_API_KEY`, `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `FRONTEND_ORIGIN`
+- `FRONTEND_ORIGIN` must point to the deployed frontend Vercel URL
+- Owner: Team 3
+
+### Deployment sequence
+
+1. Team 3 deploys the backend Vercel project first and verifies `/health`, `/api/translate`, `/api/transcribe`, and `/api/tts` remotely.
+2. UI team points `VITE_API_BASE_URL` at the deployed backend URL and deploys the frontend project.
+3. Team 2 runs translation-specific smoke checks against production to confirm generation, validation, and repair all still behave under serverless execution.
+
+### Production smoke checklist
+
+- [ ] `GET /health` returns success on the deployed backend.
+- [ ] `POST /api/translate` returns three tiers for a rehearsed demo phrase.
+- [ ] `POST /api/transcribe` accepts a short audio clip.
+- [ ] `POST /api/tts` returns playable audio.
+- [ ] Frontend can complete text and voice flows against the production backend.
+- [ ] CORS is limited to the deployed frontend origin and local dev origin if intentionally allowed.
+
+## Branching strategy
+
+- `main` stays demoable.
+- Use short-lived phase branches such as `phase-1-ui`, `phase-1-core`, and `phase-1-platform`.
+- Merge at each checkpoint after the live run, not after each isolated task.
+- If the contract changes, branch work pauses until both type files and all affected call sites are updated together.
 
 ## Risk register
 
-Things worth deciding on purpose rather than discovering under time pressure:
-
 | Risk | Mitigation |
-|---|---|
-| Frontend dev server starts on the wrong port, backend rejects every request via CORS with no useful error | Pin the port in `vite.config.ts` (Phase 0) — don't rely on remembering a `--port` flag |
-| Gemini's default thinking step makes every request feel sluggish in a live demo | Set `thinkingBudget: 0` from the first call (Phase 1), not after profiling a slow demo |
-| A validated-but-crude Nea generation ships because repair only fires on the first pass | Repair prompt must explicitly permit degrading to plain Spanish rather than retrying the same risky phrasing |
-| Corpus grows but `retrieveExamples`' `limit` doesn't, so new entries are never actually retrieved | Revisit the limit any time the per-situation pool size changes meaningfully (Phase 3 note above) |
-| Both engineers end up editing `backend/src/types.ts` or `frontend/src/lib/types.ts` mid-phase because the contract needed a late change | Treat any contract change as a stop-the-line, both-people-present decision (Ground rule 1) — never a solo edit |
+| --- | --- |
+| Team 2 and Team 3 both edit backend bootstrap files | Keep `app.ts`, `index.ts`, route mounting, and deploy config owned only by Team 3 |
+| Frontend and backend drift on response fields | Freeze contract in Phase 0 and duplicate types manually in both apps |
+| Vercel deployment work starts too late | Create `backend/api/index.ts` in Phase 1, not at the end |
+| Voice endpoints work locally but fail in deployment | Run remote smoke tests for `/api/transcribe` and `/api/tts` before frontend sign-off |
+| Nea output becomes caricatured under prompt changes | Keep validator/repair flow and grow the eval set before demo polish |
+| Merge conflicts spike around shared docs or env files | Team 3 owns deployment/env docs; all teams review but one team edits |
+
+## Final demo checklist
+
+- [ ] Type a phrase, choose a situation, and get three grounded tiers.
+- [ ] Use the mic and translate from speech.
+- [ ] Play audio for each tier.
+- [ ] Show one low-confidence or risky-register warning case.
+- [ ] Run eval and smoke checks before the demo.
+- [ ] Verify the full flow on deployed Vercel URLs, not only localhost.

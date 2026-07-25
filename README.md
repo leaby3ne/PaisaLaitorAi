@@ -26,7 +26,7 @@ Textbook / Paisa / Nea cards + warnings
 TTS on demand (ElevenLabs), cached
 ```
 
-Full architecture and design rationale: see [`product-proposal.md`](./product-proposal.md). Building this from scratch with a team: see [`BUILD_PLAN.md`](./BUILD_PLAN.md) for a two-engineer parallel build plan with a frozen API contract and checkpoints.
+Full architecture and design rationale: see [`product-proposal.md`](./product-proposal.md). Building this from scratch with a team: see [`BUILD_PLAN.md`](./BUILD_PLAN.md) for the three-team parallel build plan, full feature list, endpoint inventory, file-purpose map, and Vercel deployment sequence.
 
 ## Situation chips
 
@@ -53,8 +53,18 @@ Full architecture and design rationale: see [`product-proposal.md`](./product-pr
 - **TTS:** ElevenLabs, generated on demand, cached by `hash(text + voice_id)`
 - **Corpus:** curated JSON phrase bank, tagged by situation/relationship/stakes — not a vector DB at this size
 - **Cache:** single table or in-memory map keyed on `hash(input + situation + prompt_version)`
+- **Deployment:** frontend and backend deployed as separate Vercel projects to keep releases and config independent
 
 No accounts, review queue, Redis, or vector DB infra in this build — see `product-proposal.md` §11 for what's deliberately deferred and why.
+
+## Deployment
+
+The intended production setup is two Vercel projects:
+
+- **Frontend Vercel project** rooted at `frontend`, with `VITE_API_BASE_URL` pointed at the backend deployment.
+- **Backend Vercel project** rooted at `backend`, using a thin serverless entrypoint that imports the Express app and exposes `/health`, `/api/translate`, `/api/transcribe`, and `/api/tts`.
+
+The detailed rollout order, ownership split, and smoke-test checklist live in `BUILD_PLAN.md`.
 
 ## Setup
 
