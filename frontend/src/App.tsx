@@ -1,22 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { ErrorBanner } from './components/ErrorBanner';
+import { LandingPage } from './components/LandingPage';
 import { MicButton } from './components/MicButton';
 import { SituationChips } from './components/SituationChips';
 import { TierCard } from './components/TierCard';
 import { synthesizeTier, transcribeAudio, translateText } from './lib/api';
-import type { SituationId, SituationOption, TierId, TranslateResponseBody } from './lib/types';
-
-const SITUATIONS: SituationOption[] = [
-  { id: 'casa', label: 'Problemas en casa', description: 'Neighbors, roommates, landlord drama' },
-  { id: 'parcero', label: 'Con un parcero', description: 'Friends, plans, roasting, catching up' },
-  { id: 'vueltas', label: 'Resolviendo vueltas', description: 'Errands, rides, delivery, markets' },
-  { id: 'perros', label: 'Tirar los perros', description: 'Flirting or dating' },
-  { id: 'otros', label: 'Otros', description: 'Anything else or ambiguous context' },
-];
+import { SITUATIONS } from './lib/situations';
+import type { SituationId, TierId, TranslateResponseBody } from './lib/types';
 
 const EMPTY_RESULTS: TranslateResponseBody | null = null;
 
 export default function App() {
+  const [view, setView] = useState<'landing' | 'translator'>('landing');
   const [input, setInput] = useState('');
   const [situationId, setSituationId] = useState<SituationId>('parcero');
   const [results, setResults] = useState<TranslateResponseBody | null>(EMPTY_RESULTS);
@@ -118,9 +113,16 @@ export default function App() {
     }
   }
 
+  if (view === 'landing') {
+    return <LandingPage onStart={() => setView('translator')} />;
+  }
+
   return (
     <main className="app-shell">
       <header className="hero">
+        <button type="button" className="ghost-button back-button" onClick={() => setView('landing')}>
+          ← Inicio
+        </button>
         <p>Colombian Spanish, the way people actually say it.</p>
         <h1>Habla Real</h1>
         <p>
