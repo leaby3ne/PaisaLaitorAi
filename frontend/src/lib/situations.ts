@@ -7,3 +7,4 @@ export const SITUATIONS: SituationOption[] = [
   { id: 'perros', label: 'Tirar los perros', description: 'Flirting or dating' },
   { id: 'otros', label: 'Otros', description: 'Anything else or ambiguous context' },
 ];
+

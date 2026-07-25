@@ -9,6 +9,7 @@ export interface TierResult {
   avoidWhen?: string;
 }
 
+
 export interface SituationOption {
   id: SituationId;
   label: string;
