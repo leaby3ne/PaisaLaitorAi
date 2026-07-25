@@ -270,6 +270,20 @@ function fallbackTierFromTextbook(original: Record<TierId, TierResult>, tier: Ti
   };
 }
 
+function sanitizeUsedLexiconFromRetrieved(
+  translation: string,
+  usedLexicon: string[],
+  retrievedLexicon: Set<string>,
+): string[] {
+  const lower = translation.toLowerCase();
+
+  return usedLexicon
+    .map((value) => value.trim().toLowerCase())
+    .filter((value) => value.length > 0)
+    .filter((value) => retrievedLexicon.has(value))
+    .filter((value) => lower.includes(value));
+}
+
 async function repairTier(
   tier: TierId,
   issues: string[],
@@ -281,6 +295,8 @@ async function repairTier(
   }
 
   try {
+    const allowedLexicon = Array.from(lexiconFromRetrieved(payload.retrieved)).sort();
+
     return await generateStructuredGeminiJson(
       {
         systemInstruction:
@@ -292,9 +308,11 @@ async function repairTier(
           `Situation: ${payload.situationId}`,
           `Intent: ${JSON.stringify(payload.intent)}`,
           `Retrieved examples: ${JSON.stringify(payload.retrieved)}`,
+          `Allowed lexicon (exact lowercase tokens only): ${JSON.stringify(allowedLexicon)}`,
           `Current tier: ${JSON.stringify(current)}`,
           `Issues to fix: ${JSON.stringify(issues)}`,
-          'If no grounded slang fits naturally, return natural conversational Spanish with usedLexicon [].',
+          'Use only retrieved-grounded slang. If no grounded slang fits, return natural conversational Spanish with usedLexicon [].',
+          'Every usedLexicon item must be present in the translation text exactly (lowercase token match).',
           'If tier is nea, include specific appropriateWhen and avoidWhen guidance.',
         ].join('\n'),
         responseSchema: repairResponseSchema,
@@ -313,6 +331,7 @@ function issueForTier(issues: ValidationIssue[], tier: TierId): string[] {
 export async function validateTiers(input: ValidateTiersInput): Promise<ValidationResult> {
   const originalTiers = input.tiers;
   let workingTiers: Record<TierId, TierResult> = { ...originalTiers };
+  const retrievedLexicon = lexiconFromRetrieved(input.retrieved);
 
   const deterministicIssues = (Object.entries(workingTiers) as [TierId, TierResult][])
     .map(([tier, result]) => collectIssues(tier, result))
@@ -331,9 +350,17 @@ export async function validateTiers(input: ValidateTiersInput): Promise<Validati
 
     const repaired = await repairTier(tier, tierIssues, input, workingTiers[tier]);
     if (repaired) {
+      const sanitizedLexicon =
+        tier === 'textbook'
+          ? []
+          : sanitizeUsedLexiconFromRetrieved(repaired.translation, repaired.usedLexicon ?? [], retrievedLexicon);
+
       workingTiers = {
         ...workingTiers,
-        [tier]: repaired,
+        [tier]: {
+          ...repaired,
+          usedLexicon: sanitizedLexicon,
+        },
       };
       repairedTiers.push(tier);
     }
