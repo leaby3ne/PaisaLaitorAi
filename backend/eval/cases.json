@@ -5,8 +5,38 @@
     "situationId": "casa"
   },
   {
+    "id": "case-casa-clean-kitchen",
+    "input": "please clean the kitchen after cooking",
+    "situationId": "casa"
+  },
+  {
+    "id": "case-casa-trash-turn",
+    "input": "it is your turn to take out the trash",
+    "situationId": "casa"
+  },
+  {
+    "id": "case-casa-quiet-morning",
+    "input": "I need more quiet in the morning",
+    "situationId": "casa"
+  },
+  {
     "id": "case-parcero-check-in",
     "input": "are you still coming or not",
+    "situationId": "parcero"
+  },
+  {
+    "id": "case-parcero-send-location",
+    "input": "send me your location so I can get there",
+    "situationId": "parcero"
+  },
+  {
+    "id": "case-parcero-borrow-money",
+    "input": "can you lend me money until tomorrow",
+    "situationId": "parcero"
+  },
+  {
+    "id": "case-parcero-what-time",
+    "input": "what time are we meeting",
     "situationId": "parcero"
   },
   {
@@ -15,13 +45,58 @@
     "situationId": "vueltas"
   },
   {
+    "id": "case-vueltas-nequi",
+    "input": "can I pay with nequi",
+    "situationId": "vueltas"
+  },
+  {
+    "id": "case-vueltas-delivery-time",
+    "input": "what time will delivery arrive",
+    "situationId": "vueltas"
+  },
+  {
+    "id": "case-vueltas-discount",
+    "input": "can you give me a discount",
+    "situationId": "vueltas"
+  },
+  {
     "id": "case-perros-flirty",
     "input": "you look really good tonight",
     "situationId": "perros"
   },
   {
+    "id": "case-perros-number",
+    "input": "can I get your number",
+    "situationId": "perros"
+  },
+  {
+    "id": "case-perros-coffee",
+    "input": "want to grab coffee with me",
+    "situationId": "perros"
+  },
+  {
+    "id": "case-perros-no-pressure",
+    "input": "no pressure if you are not interested",
+    "situationId": "perros"
+  },
+  {
     "id": "case-otros-help",
     "input": "can you help me with this",
+    "situationId": "otros"
+  },
+  {
+    "id": "case-otros-repeat",
+    "input": "can you repeat that",
+    "situationId": "otros"
+  },
+  {
+    "id": "case-otros-directions",
+    "input": "where is this place",
+    "situationId": "otros"
+  },
+  {
+    "id": "case-otros-time",
+    "input": "what time is it",
     "situationId": "otros"
   }
 ]
