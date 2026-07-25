@@ -1,0 +1,181 @@
+:root {
+  color-scheme: light;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  background: linear-gradient(180deg, #f8f4ec 0%, #f3efe6 100%);
+  color: #1d1a15;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+.app-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 20px 64px;
+}
+
+.hero {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(2.4rem, 4vw, 4.5rem);
+  line-height: 0.95;
+}
+
+.hero p {
+  margin: 0;
+  max-width: 760px;
+  font-size: 1.05rem;
+  color: #574a3c;
+}
+
+.app-grid {
+  display: grid;
+  gap: 24px;
+}
+
+.panel {
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(69, 57, 43, 0.12);
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: 0 14px 40px rgba(61, 45, 21, 0.08);
+}
+
+.panel textarea {
+  width: 100%;
+  min-height: 140px;
+  border-radius: 18px;
+  border: 1px solid rgba(69, 57, 43, 0.18);
+  padding: 16px;
+  resize: vertical;
+  background: #fffdf8;
+}
+
+.actions,
+.chips,
+.card-actions,
+.banner-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.actions {
+  margin-top: 16px;
+}
+
+.primary-button,
+.secondary-button,
+.chip,
+.ghost-button {
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 18px;
+  cursor: pointer;
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+
+.primary-button {
+  background: #183a2a;
+  color: #f7f1e8;
+}
+
+.secondary-button,
+.chip,
+.ghost-button {
+  background: #e7ded0;
+  color: #2d241a;
+}
+
+.chip.active {
+  background: #d08159;
+  color: #fff8f0;
+}
+
+.primary-button:hover,
+.secondary-button:hover,
+.chip:hover,
+.ghost-button:hover {
+  transform: translateY(-1px);
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.tier-card {
+  display: grid;
+  gap: 12px;
+}
+
+.tier-card h2,
+.tier-card p {
+  margin: 0;
+}
+
+.tier-tag {
+  width: fit-content;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #efe5d7;
+  color: #6f5337;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.translation {
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+.explanation,
+.list-copy,
+.meta-copy {
+  color: #5c5044;
+}
+
+.banner {
+  border-radius: 18px;
+  padding: 14px 16px;
+  background: #fff3d8;
+  color: #634c1f;
+}
+
+.banner.error {
+  background: #ffe0dd;
+  color: #7c2017;
+}
+
+.section-title {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #776959;
+}
+
+@media (max-width: 880px) {
+  .cards-grid {
+    grid-template-columns: 1fr;
+  }
+}

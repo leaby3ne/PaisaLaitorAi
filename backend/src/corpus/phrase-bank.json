@@ -1,0 +1,53 @@
+[
+  {
+    "id": "casa-noise-repeat-01",
+    "english_intent": "ask a neighbor to lower the music because it is late",
+    "relationship": "domestic_friction",
+    "stakes": "medium",
+    "textbook": "¿Podrías bajar el volumen de la música, por favor?",
+    "paisa": "Vecino, ¿le bajamos un poquito a la música? Ya es tarde.",
+    "nea": "Parce, bájele a esa música que ya está muy tarde.",
+    "notes": {
+      "register_warning": "Use only when the tone can be direct without escalating the situation."
+    }
+  },
+  {
+    "id": "parcero-plan-check-01",
+    "english_intent": "ask a friend if they are still coming",
+    "relationship": "friend",
+    "stakes": "low",
+    "textbook": "¿Todavía vienes?",
+    "paisa": "¿Entonces sí vas a caer o qué?",
+    "nea": "¿Qué, sí se va a aparecer o me va a dejar embalado?"
+  },
+  {
+    "id": "vueltas-price-01",
+    "english_intent": "ask how much it costs during an errand",
+    "relationship": "transactional",
+    "stakes": "low_medium",
+    "textbook": "¿Cuánto cuesta eso?",
+    "paisa": "¿En cuánto me lo deja?",
+    "nea": "¿Cuánto vale esa vuelta pues?"
+  },
+  {
+    "id": "perros-compliment-01",
+    "english_intent": "tell someone they look good in a flirty way",
+    "relationship": "flirty",
+    "stakes": "low",
+    "textbook": "Te ves muy bien.",
+    "paisa": "Te ves muy linda, la verdad.",
+    "nea": "Uy, te ves una chimba hoy.",
+    "notes": {
+      "register_warning": "Only appropriate in clearly mutual, playful flirting."
+    }
+  },
+  {
+    "id": "otros-help-01",
+    "english_intent": "ask for help when the situation is unclear",
+    "relationship": "unknown",
+    "stakes": "unknown",
+    "textbook": "¿Me puedes ayudar?",
+    "paisa": "¿Me regalas una ayudita?",
+    "nea": "¿Me hace el cruce con eso o qué?"
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "case-casa-noise",
+    "input": "turn the music down, please",
+    "situationId": "casa"
+  },
+  {
+    "id": "case-parcero-check-in",
+    "input": "are you still coming or not",
+    "situationId": "parcero"
+  },
+  {
+    "id": "case-vueltas-price",
+    "input": "how much is it",
+    "situationId": "vueltas"
+  },
+  {
+    "id": "case-perros-flirty",
+    "input": "you look really good tonight",
+    "situationId": "perros"
+  },
+  {
+    "id": "case-otros-help",
+    "input": "can you help me with this",
+    "situationId": "otros"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "vocab-parce",
+    "input": "are you coming or not",
+    "situationId": "parcero",
+    "note": "Useful for checking informal friend phrasing."
+  },
+  {
+    "id": "vocab-neighbor",
+    "input": "please turn it down",
+    "situationId": "casa",
+    "note": "Useful for checking assertive but not overdone tone."
+  }
+]
