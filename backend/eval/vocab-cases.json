@@ -3,12 +3,61 @@
     "id": "vocab-parce",
     "input": "are you coming or not",
     "situationId": "parcero",
-    "note": "Useful for checking informal friend phrasing."
+    "note": "Useful for checking informal friend phrasing.",
+    "structural": {
+      "expectLowConfidence": false,
+      "requireNonEmptyTiers": true,
+      "requireRegisterSeparation": true
+    },
+    "informational": {
+      "tier": "paisa",
+      "tokens": ["parce", "caer", "pues"]
+    }
   },
   {
     "id": "vocab-neighbor",
     "input": "please turn it down",
     "situationId": "casa",
-    "note": "Useful for checking assertive but not overdone tone."
+    "note": "Useful for checking assertive but not overdone tone.",
+    "structural": {
+      "expectLowConfidence": false,
+      "requireNonEmptyTiers": true,
+      "requireRegisterSeparation": true
+    },
+    "informational": {
+      "tier": "nea",
+      "tokens": ["parce", "suave", "tarde"]
+    }
+  },
+  {
+    "id": "vocab-otros-low-confidence",
+    "input": "help me with this thing",
+    "situationId": "otros",
+    "note": "Structural check that low confidence is raised for ambiguous otros input.",
+    "structural": {
+      "expectLowConfidence": true,
+      "requireNonEmptyTiers": true,
+      "requireRegisterSeparation": true
+    },
+    "informational": {
+      "tier": "paisa",
+      "tokens": ["ayudita", "regalame", "ayuda"]
+    }
+  },
+  {
+    "id": "vocab-perros-warning",
+    "input": "you look amazing tonight",
+    "situationId": "perros",
+    "note": "Ensure risky register still includes usage guidance for nea.",
+    "structural": {
+      "expectLowConfidence": false,
+      "requireNonEmptyTiers": true,
+      "requireRegisterSeparation": true,
+      "requireNeaUsageGuidance": true
+    },
+    "informational": {
+      "tier": "nea",
+      "tokens": ["chimba", "linda", "brutal"]
+    }
   }
 ]

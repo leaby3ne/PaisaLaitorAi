@@ -12,6 +12,87 @@
     }
   },
   {
+    "id": "casa-common-area-clean-01",
+    "english_intent": "ask a roommate to clean the kitchen after cooking",
+    "relationship": "domestic_friction",
+    "stakes": "medium",
+    "textbook": "¿Puedes limpiar la cocina cuando termines de cocinar?",
+    "paisa": "¿Me ayudas dejando limpia la cocina cuando termines?",
+    "nea": "Parcero, deje la cocina organizada cuando acabe, ¿sí?"
+  },
+  {
+    "id": "casa-water-bill-01",
+    "english_intent": "remind someone to pay their part of the utility bill",
+    "relationship": "domestic_friction",
+    "stakes": "medium",
+    "textbook": "Te recuerdo que falta tu parte del recibo de servicios.",
+    "paisa": "Oe, te falta pasarme lo de los servicios, pues.",
+    "nea": "Parce, pilas con lo de servicios que quedaste de pasar eso."
+  },
+  {
+    "id": "casa-bathroom-turn-01",
+    "english_intent": "ask someone to be quicker because others need the bathroom",
+    "relationship": "domestic_friction",
+    "stakes": "medium",
+    "textbook": "¿Te puedes apurar un poco? Otros también necesitan el baño.",
+    "paisa": "¿Te podés mover un poquito? También necesitamos el baño.",
+    "nea": "Parce, muévase ahí que el baño lo estamos esperando todos."
+  },
+  {
+    "id": "casa-door-noise-01",
+    "english_intent": "ask someone not to slam the door at night",
+    "relationship": "domestic_friction",
+    "stakes": "medium",
+    "textbook": "Por favor, no cierres la puerta tan duro en la noche.",
+    "paisa": "Veci, no me azote la puerta de noche, porfa.",
+    "nea": "Parce, suave con esa puerta por la noche, que suena durísimo."
+  },
+  {
+    "id": "casa-pets-hallway-01",
+    "english_intent": "ask a neighbor to keep pets out of the hallway",
+    "relationship": "domestic_friction",
+    "stakes": "medium",
+    "textbook": "¿Podrías mantener a tu mascota fuera del pasillo común?",
+    "paisa": "¿Me colaborás con la mascota para que no se quede en el pasillo?",
+    "nea": "Parcero, mantenga el perrito por su lado y no en el pasillo, ¿listo?"
+  },
+  {
+    "id": "casa-trash-day-01",
+    "english_intent": "remind someone it is their turn to take out the trash",
+    "relationship": "domestic_friction",
+    "stakes": "medium",
+    "textbook": "Hoy te toca sacar la basura, por favor.",
+    "paisa": "Hoy te toca la basura, ¿te encargás?",
+    "nea": "Parce, hoy le toca sacar la basura, no se le pase."
+  },
+  {
+    "id": "casa-parking-block-01",
+    "english_intent": "ask someone to move their bike because it blocks parking",
+    "relationship": "domestic_friction",
+    "stakes": "medium",
+    "textbook": "¿Puedes mover la moto? Está bloqueando la entrada del parqueadero.",
+    "paisa": "¿Me corrés la moto un toque? Me está tapando la entrada.",
+    "nea": "Parcero, corra esa moto ahí que está tapando la entrada."
+  },
+  {
+    "id": "casa-rent-date-01",
+    "english_intent": "ask when the rent payment will be made",
+    "relationship": "domestic_friction",
+    "stakes": "medium",
+    "textbook": "¿Cuándo vas a hacer el pago del arriendo?",
+    "paisa": "¿Me confirmás cuándo vas con lo del arriendo?",
+    "nea": "Parce, ¿qué día cae lo del arriendo?"
+  },
+  {
+    "id": "casa-quiet-morning-01",
+    "english_intent": "ask for quiet early in the morning",
+    "relationship": "domestic_friction",
+    "stakes": "medium",
+    "textbook": "Necesito un poco de silencio temprano en la mañana.",
+    "paisa": "A esa hora sí necesito más silencio, ¿me ayudás con eso?",
+    "nea": "Parcero, de mañanita bájele al ruido que toca descansar."
+  },
+  {
     "id": "parcero-plan-check-01",
     "english_intent": "ask a friend if they are still coming",
     "relationship": "friend",
@@ -21,6 +102,87 @@
     "nea": "¿Qué, sí se va a aparecer o me va a dejar embalado?"
   },
   {
+    "id": "parcero-late-arrival-01",
+    "english_intent": "ask your friend why they are late",
+    "relationship": "friend",
+    "stakes": "low",
+    "textbook": "¿Por qué te estás demorando?",
+    "paisa": "¿Qué fue pues, por qué te estás demorando tanto?",
+    "nea": "Parce, ¿qué pasó que no cae?"
+  },
+  {
+    "id": "parcero-borrow-money-01",
+    "english_intent": "ask a friend to lend money until tomorrow",
+    "relationship": "friend",
+    "stakes": "low",
+    "textbook": "¿Me prestas algo de dinero hasta mañana?",
+    "paisa": "Parce, ¿me prestás una luca hasta mañana?",
+    "nea": "Parce, hágame el cruce hoy y mañana se lo devuelvo."
+  },
+  {
+    "id": "parcero-change-plan-01",
+    "english_intent": "suggest changing the plan at the last minute",
+    "relationship": "friend",
+    "stakes": "low",
+    "textbook": "¿Cambiamos el plan de hoy?",
+    "paisa": "¿De una mejor cambiamos el plan pa' hoy?",
+    "nea": "Parcero, volteemos ese plan y armamos algo mejor."
+  },
+  {
+    "id": "parcero-share-location-01",
+    "english_intent": "ask your friend to share their location",
+    "relationship": "friend",
+    "stakes": "low",
+    "textbook": "¿Me compartes tu ubicación?",
+    "paisa": "¿Me mandás ubicación pa' llegar?",
+    "nea": "Parce, tire ubicación ya mismo."
+  },
+  {
+    "id": "parcero-hungry-01",
+    "english_intent": "say you are hungry and want to eat now",
+    "relationship": "friend",
+    "stakes": "low",
+    "textbook": "Tengo hambre, quiero comer ya.",
+    "paisa": "Tengo un hambre brutal, vamos a comer algo ya.",
+    "nea": "Parce, estoy muerto del hambre, vamos por algo de una."
+  },
+  {
+    "id": "parcero-joke-too-much-01",
+    "english_intent": "tell your friend to stop teasing you",
+    "relationship": "friend",
+    "stakes": "low",
+    "textbook": "Ya, deja de molestarme con eso.",
+    "paisa": "Eh, ya pues, no me montés más con eso.",
+    "nea": "Parce, ya bájele a la montadera con eso."
+  },
+  {
+    "id": "parcero-confirm-time-01",
+    "english_intent": "confirm what time to meet",
+    "relationship": "friend",
+    "stakes": "low",
+    "textbook": "¿A qué hora nos vemos?",
+    "paisa": "¿Entonces a qué horas nos vemos pues?",
+    "nea": "Parcero, ¿a qué hora es la vuelta?"
+  },
+  {
+    "id": "parcero-cancel-politely-01",
+    "english_intent": "cancel plans politely because something came up",
+    "relationship": "friend",
+    "stakes": "low",
+    "textbook": "Perdón, me salió algo y no voy a poder ir.",
+    "paisa": "Parce, me salió una vuelta y no alcanzo a caer.",
+    "nea": "Parcero, me enredé con una vuelta y no llego hoy."
+  },
+  {
+    "id": "parcero-thanks-huge-01",
+    "english_intent": "thank your friend a lot for helping",
+    "relationship": "friend",
+    "stakes": "low",
+    "textbook": "Muchas gracias por ayudarme.",
+    "paisa": "Gracias de verdad por la mano, parce.",
+    "nea": "Parcero, severa mano la que me dio, gracias."
+  },
+  {
     "id": "vueltas-price-01",
     "english_intent": "ask how much it costs during an errand",
     "relationship": "transactional",
@@ -28,6 +190,87 @@
     "textbook": "¿Cuánto cuesta eso?",
     "paisa": "¿En cuánto me lo deja?",
     "nea": "¿Cuánto vale esa vuelta pues?"
+  },
+  {
+    "id": "vueltas-discount-01",
+    "english_intent": "ask if there is any discount",
+    "relationship": "transactional",
+    "stakes": "low_medium",
+    "textbook": "¿Tiene algún descuento?",
+    "paisa": "¿No me hace un descuentico?",
+    "nea": "¿No me lo deja más bajito pues?"
+  },
+  {
+    "id": "vueltas-delivery-time-01",
+    "english_intent": "ask what time the delivery arrives",
+    "relationship": "transactional",
+    "stakes": "low_medium",
+    "textbook": "¿A qué hora llega el domicilio?",
+    "paisa": "¿Como a qué hora me cae el domicilio?",
+    "nea": "¿A qué hora cae esa vuelta del domicilio?"
+  },
+  {
+    "id": "vueltas-nequi-pay-01",
+    "english_intent": "ask if you can pay with nequi",
+    "relationship": "transactional",
+    "stakes": "low_medium",
+    "textbook": "¿Puedo pagar por Nequi?",
+    "paisa": "¿Le puedo pasar por Nequi?",
+    "nea": "¿Le tiro por Nequi de una o qué?"
+  },
+  {
+    "id": "vueltas-wait-line-01",
+    "english_intent": "ask if you need to wait in line",
+    "relationship": "transactional",
+    "stakes": "low_medium",
+    "textbook": "¿Tengo que hacer fila aquí?",
+    "paisa": "¿Me toca hacer fila acá?",
+    "nea": "¿Me toca quedarme en la fila o cómo es?"
+  },
+  {
+    "id": "vueltas-size-change-01",
+    "english_intent": "ask to change the size of a product",
+    "relationship": "transactional",
+    "stakes": "low_medium",
+    "textbook": "¿Me lo puedes cambiar por una talla más grande?",
+    "paisa": "¿Me lo cambiás por una talla más grandecita?",
+    "nea": "¿Me hace el cambio por una talla más grande?"
+  },
+  {
+    "id": "vueltas-cash-change-01",
+    "english_intent": "ask if they have change for cash",
+    "relationship": "transactional",
+    "stakes": "low_medium",
+    "textbook": "¿Tienes cambio para este billete?",
+    "paisa": "¿Tenés cambio de este billete?",
+    "nea": "¿Tiene vueltas de este billete ahí?"
+  },
+  {
+    "id": "vueltas-fast-service-01",
+    "english_intent": "ask if they can serve you quickly",
+    "relationship": "transactional",
+    "stakes": "low_medium",
+    "textbook": "¿Me puedes atender rápido, por favor?",
+    "paisa": "¿Me colaborás rapidito con esto, porfa?",
+    "nea": "¿Me puede sacar esta vuelta rapidito?"
+  },
+  {
+    "id": "vueltas-location-check-01",
+    "english_intent": "ask if this is the right place for a pickup",
+    "relationship": "transactional",
+    "stakes": "low_medium",
+    "textbook": "¿Aquí es donde recojo el pedido?",
+    "paisa": "¿Acá reclamo el pedido, cierto?",
+    "nea": "¿Aquí se recoge esa vuelta del pedido o qué?"
+  },
+  {
+    "id": "vueltas-receipt-01",
+    "english_intent": "ask for the purchase receipt",
+    "relationship": "transactional",
+    "stakes": "low_medium",
+    "textbook": "¿Me puedes dar la factura, por favor?",
+    "paisa": "¿Me regalás la factura, porfa?",
+    "nea": "¿Me pasa la factura ahí, porfa?"
   },
   {
     "id": "perros-compliment-01",
@@ -42,6 +285,90 @@
     }
   },
   {
+    "id": "perros-ask-number-01",
+    "english_intent": "ask for their number in a respectful flirty way",
+    "relationship": "flirty",
+    "stakes": "low",
+    "textbook": "¿Te puedo pedir tu número?",
+    "paisa": "¿Me compartís tu número? Me caíste súper bien.",
+    "nea": "Parcera, ¿me regalás el número pa' seguir hablando?",
+    "notes": {
+      "register_warning": "Keep it charming and consensual; back off if interest is unclear."
+    }
+  },
+  {
+    "id": "perros-invite-coffee-01",
+    "english_intent": "invite someone for coffee",
+    "relationship": "flirty",
+    "stakes": "low",
+    "textbook": "¿Te gustaría tomar un café conmigo?",
+    "paisa": "¿Te animás a un cafecito conmigo?",
+    "nea": "¿Caemos por un café y hablamos un rato?"
+  },
+  {
+    "id": "perros-light-tease-01",
+    "english_intent": "tease playfully that they took too long to reply",
+    "relationship": "flirty",
+    "stakes": "low",
+    "textbook": "Te demoraste mucho en responder.",
+    "paisa": "Te hiciste esperar un ratico pa' responder.",
+    "nea": "Me dejaste esperando ahí, pero todo bien."
+  },
+  {
+    "id": "perros-ask-date-01",
+    "english_intent": "ask if they want to go out this weekend",
+    "relationship": "flirty",
+    "stakes": "low",
+    "textbook": "¿Quieres salir este fin de semana?",
+    "paisa": "¿Te provoca que salgamos este finde?",
+    "nea": "¿Se anima a salir este finde conmigo o qué?"
+  },
+  {
+    "id": "perros-say-nervous-01",
+    "english_intent": "say you are a little nervous but interested",
+    "relationship": "flirty",
+    "stakes": "low",
+    "textbook": "Me pones un poco nervioso, pero me gustas.",
+    "paisa": "Me ponés nervioso, pero me encantás.",
+    "nea": "Me tenés como nervioso, pero me gustás bastante."
+  },
+  {
+    "id": "perros-compliment-smile-01",
+    "english_intent": "compliment someone's smile",
+    "relationship": "flirty",
+    "stakes": "low",
+    "textbook": "Tienes una sonrisa muy bonita.",
+    "paisa": "Tenés una sonrisa muy linda, en serio.",
+    "nea": "Esa sonrisa tuya está brutal, la verdad."
+  },
+  {
+    "id": "perros-followup-text-01",
+    "english_intent": "send a follow-up text after a nice conversation",
+    "relationship": "flirty",
+    "stakes": "low",
+    "textbook": "Me gustó hablar contigo hoy.",
+    "paisa": "La pasé muy bueno hablando con vos hoy.",
+    "nea": "Qué parche hablar con vos hoy, me gustó mucho."
+  },
+  {
+    "id": "perros-boundary-respect-01",
+    "english_intent": "say no pressure and respect their decision",
+    "relationship": "flirty",
+    "stakes": "low",
+    "textbook": "Sin presión, si no te interesa está bien.",
+    "paisa": "Tranqui, si no te interesa todo bien.",
+    "nea": "Cero presión, si no va, todo bien."
+  },
+  {
+    "id": "perros-goodnight-01",
+    "english_intent": "say good night in a sweet flirty way",
+    "relationship": "flirty",
+    "stakes": "low",
+    "textbook": "Buenas noches, que descanses.",
+    "paisa": "Que descansés pues, dulces sueños.",
+    "nea": "Que descansés, linda noche para vos."
+  },
+  {
     "id": "otros-help-01",
     "english_intent": "ask for help when the situation is unclear",
     "relationship": "unknown",
@@ -49,5 +376,86 @@
     "textbook": "¿Me puedes ayudar?",
     "paisa": "¿Me regalas una ayudita?",
     "nea": "¿Me hace el cruce con eso o qué?"
+  },
+  {
+    "id": "otros-repeat-01",
+    "english_intent": "ask someone to repeat what they said",
+    "relationship": "unknown",
+    "stakes": "unknown",
+    "textbook": "¿Me lo puedes repetir, por favor?",
+    "paisa": "¿Me lo repetís otra vez, porfa?",
+    "nea": "¿Me repite eso otra vez, que no agarré bien?"
+  },
+  {
+    "id": "otros-not-understand-01",
+    "english_intent": "say you did not understand",
+    "relationship": "unknown",
+    "stakes": "unknown",
+    "textbook": "No entendí bien.",
+    "paisa": "No te entendí bien, ¿me explicás?",
+    "nea": "No agarré bien eso, ¿me explicás otra vez?"
+  },
+  {
+    "id": "otros-ask-directions-01",
+    "english_intent": "ask where a place is",
+    "relationship": "unknown",
+    "stakes": "unknown",
+    "textbook": "¿Dónde queda este lugar?",
+    "paisa": "¿Me contás por dónde queda este lugar?",
+    "nea": "¿Dónde queda esa vuelta, pues?"
+  },
+  {
+    "id": "otros-sorry-delay-01",
+    "english_intent": "apologize for arriving late",
+    "relationship": "unknown",
+    "stakes": "unknown",
+    "textbook": "Perdón por llegar tarde.",
+    "paisa": "Perdón la demora, se me enredó la cosa.",
+    "nea": "Perdón la tardanza, se me enredó la vuelta."
+  },
+  {
+    "id": "otros-thanks-general-01",
+    "english_intent": "say thanks in a general context",
+    "relationship": "unknown",
+    "stakes": "unknown",
+    "textbook": "Muchas gracias.",
+    "paisa": "Mil gracias, de verdad.",
+    "nea": "Gracias, de verdad se agradece."
+  },
+  {
+    "id": "otros-need-minute-01",
+    "english_intent": "ask for one minute",
+    "relationship": "unknown",
+    "stakes": "unknown",
+    "textbook": "Dame un minuto, por favor.",
+    "paisa": "Regalame un minutico, porfa.",
+    "nea": "Dame un minuto ahí, porfa."
+  },
+  {
+    "id": "otros-no-problem-01",
+    "english_intent": "say no problem",
+    "relationship": "unknown",
+    "stakes": "unknown",
+    "textbook": "No hay problema.",
+    "paisa": "Todo bien, no hay lío.",
+    "nea": "Tranqui, todo bien."
+  },
+  {
+    "id": "otros-ask-time-01",
+    "english_intent": "ask what time it is",
+    "relationship": "unknown",
+    "stakes": "unknown",
+    "textbook": "¿Qué hora es?",
+    "paisa": "¿Qué horas son, porfa?",
+    "nea": "¿Qué hora es ahí?"
+  },
+  {
+    "id": "otros-phone-battery-01",
+    "english_intent": "say your phone is about to die",
+    "relationship": "unknown",
+    "stakes": "unknown",
+    "textbook": "Mi celular se va a apagar.",
+    "paisa": "Mi cel ya se está quedando sin batería.",
+    "nea": "Mi celular ya está a punto de morir de batería."
   }
 ]

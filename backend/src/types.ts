@@ -70,12 +70,18 @@ export interface ValidationIssue {
 export interface ValidationResult {
   tiers: Record<TierId, TierResult>;
   issues: ValidationIssue[];
+  repairedTiers: TierId[];
 }
 
 export interface TranslateLogPayload {
   input: string;
   situationId: SituationId;
+  intent: IntentResult;
   retrievedIds: string[];
   lowConfidence: boolean;
   deterministicIssues: ValidationIssue[];
+  validation?: {
+    llmIssues: ValidationIssue[];
+  };
+  repairedTiers?: TierId[];
 }

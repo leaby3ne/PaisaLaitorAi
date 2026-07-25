@@ -1,7 +1,105 @@
+import { z } from 'zod';
+
 export function getGeminiModel(): string {
   return process.env.GEMINI_MODEL ?? 'gemini-2.5-flash';
 }
 
 export function isGeminiConfigured(): boolean {
   return Boolean(process.env.GEMINI_API_KEY);
+}
+
+const geminiResponseSchema = z.object({
+  candidates: z
+    .array(
+      z.object({
+        content: z
+          .object({
+            parts: z.array(
+              z.object({
+                text: z.string().optional(),
+              }),
+            ),
+          })
+          .optional(),
+      }),
+    )
+    .optional(),
+});
+
+interface GeminiStructuredJsonRequest {
+  systemInstruction: string;
+  prompt: string;
+  responseSchema: Record<string, unknown>;
+  temperature?: number;
+}
+
+async function postGemini(request: GeminiStructuredJsonRequest): Promise<unknown> {
+  const apiKey = process.env.GEMINI_API_KEY;
+
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY is not configured.');
+  }
+
+  const model = getGeminiModel();
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      systemInstruction: {
+        parts: [{ text: request.systemInstruction }],
+      },
+      contents: [
+        {
+          role: 'user',
+          parts: [{ text: request.prompt }],
+        },
+      ],
+      generationConfig: {
+        temperature: request.temperature ?? 0.2,
+        responseMimeType: 'application/json',
+        responseSchema: request.responseSchema,
+      },
+    }),
+  });
+
+  if (!response.ok) {
+    const bodyText = await response.text();
+    throw new Error(`Gemini request failed (${response.status}): ${bodyText}`);
+  }
+
+  return response.json();
+}
+
+function extractJsonText(payload: unknown): string {
+  const parsed = geminiResponseSchema.parse(payload);
+  const text = parsed.candidates?.[0]?.content?.parts?.[0]?.text;
+
+  if (!text) {
+    throw new Error('Gemini returned no JSON payload in the first candidate part.');
+  }
+
+  return text;
+}
+
+export async function generateStructuredGeminiJson<T>(
+  request: GeminiStructuredJsonRequest,
+  parser: (value: unknown) => T,
+): Promise<T> {
+  let lastError: unknown;
+
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const rawPayload = await postGemini(request);
+      const jsonText = extractJsonText(rawPayload);
+      return parser(JSON.parse(jsonText));
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  throw lastError instanceof Error ? lastError : new Error('Gemini structured request failed.');
 }

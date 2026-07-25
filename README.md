@@ -65,6 +65,7 @@ The intended production setup is two Vercel projects:
 - **Backend Vercel project** rooted at `backend`, using a thin serverless entrypoint that imports the Express app and exposes `/health`, `/api/translate`, `/api/transcribe`, and `/api/tts`.
 
 The detailed rollout order, ownership split, and smoke-test checklist live in `BUILD_PLAN.md`.
+Backend-specific deployment and production smoke commands live in `backend/DEPLOYMENT.md`.
 
 ## Setup
 
