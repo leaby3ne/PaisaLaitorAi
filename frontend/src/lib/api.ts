@@ -6,7 +6,12 @@ import type {
   TranslateResponseBody,
 } from './types';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3001';
+// Empty by default so requests use a relative path (e.g. "/api/translate"), proxied to the
+// backend by Vite's dev server config below. That way the app works the same whether it's
+// loaded from localhost or through a tunnel, without needing a second tunnel for the backend.
+// Set VITE_API_BASE_URL explicitly only when the frontend and backend are on different origins
+// (e.g. separate production deployments).
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
 
 
 async function parseErrorMessage(response: Response): Promise<string> {
