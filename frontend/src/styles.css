@@ -94,7 +94,7 @@ select {
 }
 
 .primary-button {
-  background: #183a2a;
+  background: #25f091;
   color: #f7f1e8;
 }
 
@@ -178,4 +178,59 @@ select {
   .cards-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.landing-hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1d1a15;
+}
+
+.landing-hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.landing-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(29, 114, 243, 0.1) 0%,
+    rgba(29, 114, 243, 0.1) 50%
+  );;
+  z-index: 1;
+}
+
+.landing-hero-content {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 32px;
+  justify-items: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.landing-hero-title {
+  margin: 0;
+  max-width: 900px;
+  font-size: clamp(2.4rem, 6vw, 5rem);
+  line-height: 1.05;
+  color: #f7f1e8;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+.landing-hero-cta {
+  font-size: 1.1rem;
+  padding: 16px 36px;
 }
