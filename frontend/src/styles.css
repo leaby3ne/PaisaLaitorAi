@@ -70,7 +70,7 @@ button {
   margin: 0;
   color: #0b1c2b;
   font-size: clamp(4rem, 16vw, 8rem);
-  font-weight: 950;
+  font-weight: 700;
   line-height: 0.86;
   letter-spacing: 0;
 }
