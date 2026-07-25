@@ -227,10 +227,12 @@ export default function App() {
                     exit={{ opacity: 0, y: -12, scale: 0.98 }}
                     transition={{ duration: 0.3, ease: 'easeOut' }}
                   >
-                    <span className="recording-time">
+                    <span
+                      className={`recording-time${isRecording ? ' is-recording' : ''}${isTranscribing ? ' is-transcribing' : ''}`}
+                    >
                       {isTranscribing ? 'Transcribing...' : isRecording ? 'Listening...' : 'Tap mic to speak'}
                     </span>
-                    <div className="reference-wave" aria-hidden="true">
+                    <div className={`reference-wave${isRecording ? ' is-recording' : ''}`} aria-hidden="true">
                       {WAVE_BARS.map((height, index) => (
                         <span
                           key={index}
@@ -369,10 +371,12 @@ export default function App() {
                     exit={{ opacity: 0, y: -12, scale: 0.98 }}
                     transition={{ duration: 0.3, ease: 'easeOut' }}
                   >
-                    <span className="recording-time">
+                    <span
+                      className={`recording-time${isRecording ? ' is-recording' : ''}${isTranscribing ? ' is-transcribing' : ''}`}
+                    >
                       {isTranscribing ? 'Transcribing...' : isRecording ? 'Listening...' : 'Tap mic to translate again'}
                     </span>
-                    <div className="reference-wave" aria-hidden="true">
+                    <div className={`reference-wave${isRecording ? ' is-recording' : ''}`} aria-hidden="true">
                       {WAVE_BARS.map((height, index) => (
                         <span
                           key={index}
