@@ -426,31 +426,7 @@ export async function validateTiers(input: ValidateTiersInput): Promise<Validati
   let combinedIssues = mergeIssues([...deterministicIssues, ...contextualIssues, ...llmIssues]);
   const repairedTiers: TierId[] = [];
 
-  for (const tier of ['textbook', 'paisa', 'nea'] as TierId[]) {
-    const tierIssues = issueForTier(combinedIssues, tier);
-    if (tierIssues.length === 0) {
-      continue;
-    }
-
-    const repaired = await repairTier(tier, tierIssues, input, workingTiers[tier]);
-    if (repaired) {
-      const sanitizedLexicon =
-        tier === 'textbook'
-          ? []
-          : sanitizeUsedLexiconFromRetrieved(repaired.translation, repaired.usedLexicon ?? [], retrievedLexicon);
-
-      workingTiers = {
-        ...workingTiers,
-        [tier]: {
-          ...repaired,
-          usedLexicon: sanitizedLexicon,
-        },
-      };
-      repairedTiers.push(tier);
-    }
-  }
-
-  // Fast path: when nothing failed initial validation, skip the second validation pass.
+  // Fast path: when nothing failed initial validation, skip repair and the second validation pass.
   if (combinedIssues.length === 0) {
     return {
       tiers: workingTiers,
@@ -459,12 +435,77 @@ export async function validateTiers(input: ValidateTiersInput): Promise<Validati
     };
   }
 
+  const tiersNeedingRepair = (['textbook', 'paisa', 'nea'] as TierId[])
+    .map((tier) => ({ tier, tierIssues: issueForTier(combinedIssues, tier) }))
+    .filter(({ tierIssues }) => tierIssues.length > 0);
+
+  // Repairs target independent tiers, so run them concurrently instead of one round trip at a time.
+  const repairResults = await Promise.all(
+    tiersNeedingRepair.map(async ({ tier, tierIssues }) => ({
+      tier,
+      repaired: await repairTier(tier, tierIssues, input, workingTiers[tier]),
+    })),
+  );
+
+  for (const { tier, repaired } of repairResults) {
+    if (!repaired) {
+      continue;
+    }
+
+    const sanitizedLexicon =
+      tier === 'textbook'
+        ? []
+        : sanitizeUsedLexiconFromRetrieved(repaired.translation, repaired.usedLexicon ?? [], retrievedLexicon);
+
+    workingTiers = {
+      ...workingTiers,
+      [tier]: {
+        ...repaired,
+        usedLexicon: sanitizedLexicon,
+      },
+    };
+    repairedTiers.push(tier);
+  }
+
+  if (repairedTiers.length === 0) {
+    // Nothing was actually repaired (LLM validation disabled, or every repair call failed), so
+    // re-running the LLM validation pass would just reproduce the same issues. Skip that round trip.
+    const hardIssues = combinedIssues.filter((issue) => hasHardIssue(issue.issues));
+
+    if (hardIssues.length === 0) {
+      return {
+        tiers: workingTiers,
+        issues: combinedIssues,
+        repairedTiers,
+      };
+    }
+
+    for (const issue of hardIssues) {
+      workingTiers = {
+        ...workingTiers,
+        [issue.tier]: fallbackTierFromTextbook(originalTiers, issue.tier),
+      };
+    }
+
+    const finalDeterministic = (Object.entries(workingTiers) as [TierId, TierResult][])
+      .map(([tier, result]) => collectIssues(tier, result))
+      .filter((issue): issue is ValidationIssue => issue !== null);
+
+    return {
+      tiers: workingTiers,
+      issues: mergeIssues(finalDeterministic),
+      repairedTiers,
+    };
+  }
+
+  // Something changed: re-check with the cheap deterministic/contextual rules only. Skipping a second
+  // full LLM validation round trip here trades a small amount of drift-detection safety net (repair
+  // already asked the model to preserve meaning) for a meaningful latency/cost win on the common path.
   const postRepairDeterministic = (Object.entries(workingTiers) as [TierId, TierResult][])
     .map(([tier, result]) => collectIssues(tier, result))
     .filter((issue): issue is ValidationIssue => issue !== null);
   const postRepairContextual = collectContextualIssues(workingTiers, input.situationId, input.retrieved);
-  const postRepairLlm = await llmValidationIssues(input.input, input.situationId, input.intent, workingTiers);
-  combinedIssues = mergeIssues([...postRepairDeterministic, ...postRepairContextual, ...postRepairLlm]);
+  combinedIssues = mergeIssues([...postRepairDeterministic, ...postRepairContextual]);
 
   if (combinedIssues.length > 0) {
     const hardIssues = combinedIssues.filter((issue) => hasHardIssue(issue.issues));
