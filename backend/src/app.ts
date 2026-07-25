@@ -14,6 +14,13 @@ export function createApp() {
   );
   app.use(express.json({ limit: '1mb' }));
 
+  app.get('/', (_request, response) => {
+    response.json({
+      ok: true,
+      message: 'Habla Real backend is running. Use /health or the API routes.',
+    });
+  });
+
   app.get('/health', (_request, response) => {
     response.json({ ok: true });
   });
