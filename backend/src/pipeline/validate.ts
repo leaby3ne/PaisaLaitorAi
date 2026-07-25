@@ -109,8 +109,12 @@ function collectIssues(tier: TierId, result: TierResult): ValidationIssue | null
 
   const containsSensitiveTerm = SENSITIVE_TERMS.find((term) => normalized.includes(term));
   if (containsSensitiveTerm) {
-    const warning = result.avoidWhen?.toLowerCase() ?? '';
-    const hasSpecificWarning = warning.includes(containsSensitiveTerm) && warning.length >= 40;
+    // Don't require the warning prose to literally repeat the term — the CSEP corpus's own
+    // avoidWhen notes (e.g. lex_marica) explain the risk contextually without restating the word,
+    // and requiring an exact substring match made every correctly-grounded use of the term
+    // unrepairable, collapsing it to the fallback translation every time.
+    const warning = result.avoidWhen?.trim() ?? '';
+    const hasSpecificWarning = warning.length >= 40;
     if (!hasSpecificWarning) {
       issues.push(`sensitive_term_missing_specific_warning:${containsSensitiveTerm}`);
     }
