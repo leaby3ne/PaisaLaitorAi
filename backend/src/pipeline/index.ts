@@ -15,7 +15,7 @@ export async function runTranslationPipeline(input: string, situationId: Situati
 
   const intent = await extractIntent(input, situationId);
   const retrievedExamples = retrieveExamples(input, situationId);
-  const generatedTiers = await generateTiers(input, intent, retrievedExamples);
+  const generatedTiers = await generateTiers(input, intent, retrievedExamples, situationId);
   const validation = await validateTiers({
     input,
     situationId,

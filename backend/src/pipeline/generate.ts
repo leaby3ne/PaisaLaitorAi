@@ -1,5 +1,6 @@
 import { generateStructuredGeminiJson, isGeminiConfigured } from '../llm/gemini.js';
-import type { IntentResult, PhraseBankEntry, TierResult } from '../types.js';
+import { getGroundingLexicon, type GroundingLexiconItem } from '../corpus/retrieval.js';
+import type { IntentResult, PhraseBankEntry, SituationId, TierResult } from '../types.js';
 import { z } from 'zod';
 
 const tierSchema = z.object({
@@ -64,17 +65,24 @@ function buildFallbackTier(translation: string, explanation: string, usedLexicon
   };
 }
 
-function collectAllowedLexicon(retrieved: PhraseBankEntry[]): string[] {
+function tokenize(value: string): string[] {
+  return value
+    .toLowerCase()
+    .split(/[^a-záéíóúñ0-9]+/i)
+    .filter((token) => token.length >= 4);
+}
+
+function collectAllowedLexicon(retrieved: PhraseBankEntry[], groundingLexicon: GroundingLexiconItem[]): string[] {
   const tokens = new Set<string>();
 
   for (const entry of retrieved) {
     for (const sample of [entry.paisa, entry.nea]) {
-      sample
-        .toLowerCase()
-        .split(/[^a-záéíóúñ0-9]+/i)
-        .filter((token) => token.length >= 4)
-        .forEach((token) => tokens.add(token));
+      tokenize(sample).forEach((token) => tokens.add(token));
     }
+  }
+
+  for (const item of groundingLexicon) {
+    tokenize(item.term).forEach((token) => tokens.add(token));
   }
 
   return Array.from(tokens).sort();
@@ -126,15 +134,35 @@ export async function generateTiers(
   input: string,
   intent: IntentResult,
   retrieved: PhraseBankEntry[],
+  situationId: SituationId,
 ): Promise<Record<'textbook' | 'paisa' | 'nea', TierResult>> {
   const fallback = createDeterministicFallback(input, intent, retrieved);
 
   if (!isGeminiConfigured()) {
+    console.log(
+      JSON.stringify({
+        event: 'csep_generation',
+        status: 'skipped_gemini_not_configured',
+        situationId,
+      }),
+    );
     return fallback;
   }
 
-  const allowedLexiconList = collectAllowedLexicon(retrieved);
+  const groundingLexicon = getGroundingLexicon(situationId, retrieved);
+  const allowedLexiconList = collectAllowedLexicon(retrieved, groundingLexicon);
   const allowedLexicon = new Set(allowedLexiconList);
+
+  console.log(
+    JSON.stringify({
+      event: 'csep_generation',
+      status: 'attempting',
+      situationId,
+      retrievedIds: retrieved.map((entry) => entry.id),
+      groundingLexiconTerms: groundingLexicon.map((item) => item.term),
+      allowedLexiconSize: allowedLexiconList.length,
+    }),
+  );
 
   try {
     const raw = await generateStructuredGeminiJson(
@@ -168,11 +196,36 @@ export async function generateTiers(
               register_warning: entry.notes?.register_warning,
             })),
           ),
+          'CSEP lexicon notes (register/risk/safe-usage-window for terms available in this situation — use only if they naturally fit, never force them):',
+          JSON.stringify(
+            groundingLexicon.map((item) => ({
+              term: item.term,
+              meaning: item.meaning,
+              risk: item.risk,
+              avoidWhen: item.avoidWhen,
+            })),
+          ),
           `Allowed lexicon: ${JSON.stringify(allowedLexiconList)}`,
         ].join('\n'),
         responseSchema: generationResponseSchema,
       },
       (value) => generationSchema.parse(value),
+    );
+
+    const paisaUsedLexicon = sanitizeUsedLexicon(raw.paisa.translation, raw.paisa.usedLexicon, allowedLexicon);
+    const neaUsedLexicon = sanitizeUsedLexicon(raw.nea.translation, raw.nea.usedLexicon, allowedLexicon);
+    const csepLexiconApplied = paisaUsedLexicon.length > 0 || neaUsedLexicon.length > 0;
+
+    console.log(
+      JSON.stringify({
+        event: 'csep_generation',
+        status: csepLexiconApplied ? 'success_lexicon_used' : 'success_no_lexicon_used',
+        situationId,
+        paisaModelProposed: raw.paisa.usedLexicon,
+        paisaKeptAfterSanitize: paisaUsedLexicon,
+        neaModelProposed: raw.nea.usedLexicon,
+        neaKeptAfterSanitize: neaUsedLexicon,
+      }),
     );
 
     return {
@@ -182,14 +235,22 @@ export async function generateTiers(
       },
       paisa: {
         ...raw.paisa,
-        usedLexicon: sanitizeUsedLexicon(raw.paisa.translation, raw.paisa.usedLexicon, allowedLexicon),
+        usedLexicon: paisaUsedLexicon,
       },
       nea: {
         ...raw.nea,
-        usedLexicon: sanitizeUsedLexicon(raw.nea.translation, raw.nea.usedLexicon, allowedLexicon),
+        usedLexicon: neaUsedLexicon,
       },
     };
-  } catch {
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        event: 'csep_generation',
+        status: 'failed_llm_error_fallback_used',
+        situationId,
+        error: error instanceof Error ? error.message : String(error),
+      }),
+    );
     return fallback;
   }
 }

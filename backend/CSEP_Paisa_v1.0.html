@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSEP · Corpus Sociolingüístico del Español Paisa v1.0</title>
+<style>
+:root{
+  --bg:#0f1117; --panel:#161923; --panel2:#1c2030; --border:#2a2f42;
+  --text:#e8e9f0; --text-dim:#9ba0b4; --accent:#e8b84b; --accent2:#4bb3e8;
+  --textbook:#4b8ee8; --paisa:#4be89a; --nea:#e8574b;
+  --risk1:#4be89a; --risk2:#e8b84b; --risk3:#e88a4b; --risk4:#e8574b; --risk5:#c23b5a;
+  --radius:10px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0; font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.6; font-size:15.5px;
+}
+a{color:var(--accent2); text-decoration:none;}
+a:hover{text-decoration:underline;}
+.layout{display:flex; min-height:100vh;}
+nav.sidebar{
+  width:290px; flex-shrink:0; background:var(--panel); border-right:1px solid var(--border);
+  position:sticky; top:0; height:100vh; overflow-y:auto; padding:22px 16px;
+}
+nav.sidebar h1{font-size:16px; color:var(--accent); margin:0 0 2px; letter-spacing:.5px;}
+nav.sidebar .subtitle{font-size:11.5px; color:var(--text-dim); margin-bottom:18px;}
+nav.sidebar .navgroup{margin-bottom:6px;}
+nav.sidebar .navgroup > a{
+  display:block; padding:7px 10px; border-radius:7px; font-size:13.5px; color:var(--text);
+  font-weight:600;
+}
+nav.sidebar .navgroup > a:hover{background:var(--panel2); text-decoration:none;}
+nav.sidebar .navgroup .sub{margin-left:14px;}
+nav.sidebar .navgroup .sub a{
+  display:block; padding:4px 10px; border-radius:6px; font-size:12.5px; color:var(--text-dim);
+}
+nav.sidebar .navgroup .sub a:hover{background:var(--panel2); color:var(--text); text-decoration:none;}
+nav.sidebar .badge-version{
+  display:inline-block; margin-top:14px; font-size:11px; padding:4px 9px; border-radius:20px;
+  background:var(--panel2); border:1px solid var(--border); color:var(--accent);
+}
+main{flex:1; min-width:0; padding:0;}
+.hero{
+  padding:56px 48px 40px; border-bottom:1px solid var(--border);
+  background:radial-gradient(circle at 20% -10%, rgba(232,184,75,0.08), transparent 60%);
+}
+.hero h1{font-size:34px; margin:0 0 8px; color:#fff;}
+.hero .tagline{font-size:16px; color:var(--text-dim); max-width:760px;}
+.hero .pillrow{margin-top:20px; display:flex; gap:8px; flex-wrap:wrap;}
+.pill{
+  font-size:12px; padding:5px 12px; border-radius:20px; border:1px solid var(--border);
+  background:var(--panel2); color:var(--text-dim);
+}
+section{padding:38px 48px; border-bottom:1px solid var(--border); max-width:1180px;}
+section h2{
+  font-size:24px; color:#fff; margin:0 0 6px; padding-top:6px; scroll-margin-top:20px;
+  display:flex; align-items:center; gap:10px;
+}
+section h2 .modnum{
+  font-size:12px; background:var(--accent); color:#1a1600; padding:3px 9px; border-radius:6px;
+  font-weight:700;
+}
+section h3{font-size:18px; color:var(--accent2); margin:28px 0 10px; scroll-margin-top:20px;}
+section h4{font-size:15px; color:var(--text); margin:20px 0 8px; opacity:.9;}
+section > .lede{color:var(--text-dim); font-size:14.5px; max-width:880px; margin-bottom:18px;}
+.card{
+  background:var(--panel); border:1px solid var(--border); border-radius:var(--radius);
+  padding:18px 20px; margin:14px 0;
+}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+.grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr;}}
+table{border-collapse:collapse; width:100%; font-size:13.5px; margin:14px 0;}
+th,td{border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top;}
+th{background:var(--panel2); color:var(--accent2); font-weight:600; font-size:12.5px;}
+tr:nth-child(even) td{background:rgba(255,255,255,0.015);}
+code, .code{
+  font-family:'Cascadia Code','Consolas',monospace; background:var(--panel2);
+  padding:2px 6px; border-radius:5px; font-size:12.5px; color:#c9d1ff;
+}
+pre{
+  background:#0a0c12; border:1px solid var(--border); border-radius:var(--radius);
+  padding:16px 18px; overflow-x:auto; font-size:12.5px; line-height:1.55;
+}
+pre code{background:none; padding:0;}
+.badge{
+  display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:5px;
+  margin-right:4px; letter-spacing:.3px; text-transform:uppercase;
+}
+.b-textbook{background:rgba(75,142,232,.18); color:var(--textbook); border:1px solid var(--textbook);}
+.b-paisa{background:rgba(75,232,154,.15); color:var(--paisa); border:1px solid var(--paisa);}
+.b-nea{background:rgba(232,87,75,.15); color:var(--nea); border:1px solid var(--nea);}
+.risk{
+  display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:5px;
+}
+.risk-1{background:rgba(75,232,154,.15); color:var(--risk1);}
+.risk-2{background:rgba(232,184,75,.15); color:var(--risk2);}
+.risk-3{background:rgba(232,138,75,.15); color:var(--risk3);}
+.risk-4{background:rgba(232,87,75,.15); color:var(--risk4);}
+.risk-5{background:rgba(194,59,90,.2); color:var(--risk5);}
+.tag{
+  display:inline-block; font-size:11px; padding:2px 8px; border-radius:20px; margin:2px 3px 2px 0;
+  background:var(--panel2); border:1px solid var(--border); color:var(--text-dim);
+}
+.term{
+  border:1px solid var(--border); border-radius:9px; padding:12px 14px; margin:10px 0;
+  background:var(--panel);
+}
+.term .headword{font-size:15.5px; font-weight:700; color:#fff; margin-right:8px;}
+.term .pos{font-size:11.5px; color:var(--text-dim); font-style:italic;}
+.term .def{margin:6px 0 8px;}
+.term .example{color:var(--text-dim); font-size:13px;}
+.term .meta{margin-top:8px;}
+.warn{
+  border-left:3px solid var(--risk3); background:rgba(232,138,75,.06); padding:10px 14px;
+  border-radius:0 8px 8px 0; font-size:13.5px; margin:12px 0; color:var(--text);
+}
+.warn.hard{border-left-color:var(--risk5); background:rgba(194,59,90,.08);}
+.note{
+  border-left:3px solid var(--accent2); background:rgba(75,179,232,.06); padding:10px 14px;
+  border-radius:0 8px 8px 0; font-size:13.5px; margin:12px 0;
+}
+.dialog{background:var(--panel); border:1px solid var(--border); border-radius:9px; padding:14px 16px; margin:10px 0;}
+.dialog .line{margin:5px 0; font-size:13.8px;}
+.dialog .who{font-weight:700; color:var(--accent2); margin-right:6px;}
+.toc-jump{font-size:12px; color:var(--text-dim); margin-top:6px;}
+footer{padding:30px 48px; color:var(--text-dim); font-size:12.5px;}
+.geo-tree{font-size:13.5px; line-height:2;}
+.geo-tree ul{list-style:none; margin:0; padding-left:22px; border-left:1px dashed var(--border);}
+.geo-tree li{margin:2px 0;}
+.geo-tree .place{color:#fff; font-weight:600;}
+.geo-tree .note{display:inline; border:none; background:none; padding:0; margin-left:6px; font-size:12px; color:var(--text-dim);}
+::-webkit-scrollbar{width:9px;}
+::-webkit-scrollbar-thumb{background:var(--border); border-radius:6px;}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="sidebar">
+  <h1>CSEP</h1>
+  <div class="subtitle">Corpus Sociolingüístico del Español Paisa</div>
+
+  <div class="navgroup"><a href="#portada">Portada &amp; Arquitectura</a></div>
+  <div class="navgroup"><a href="#mod1">Módulo 1 · Sociodemografía</a></div>
+  <div class="navgroup"><a href="#mod2">Módulo 2 · Geografía lingüística</a>
+    <div class="sub">
+      <a href="#mod2-amva">Área Metropolitana</a>
+      <a href="#mod2-oriente">Oriente Antioqueño</a>
+    </div>
+  </div>
+  <div class="navgroup"><a href="#mod3">Módulo 3 · Perfil conversacional</a></div>
+  <div class="navgroup"><a href="#mod4">Módulo 4 · Léxico</a>
+    <div class="sub">
+      <a href="#lex-saludos">Saludos y vocativos</a>
+      <a href="#lex-afirmacion">Afirmación / negación</a>
+      <a href="#lex-dinero">Dinero y rebusque</a>
+      <a href="#lex-trabajo">Trabajo</a>
+      <a href="#lex-comida">Comida y bebida</a>
+      <a href="#lex-rumba">Rumba, licor y sustancias</a>
+      <a href="#lex-relaciones">Relaciones y amor</a>
+      <a href="#lex-cualidades">Cualidades y estados</a>
+      <a href="#lex-nea">Registro nea / calle</a>
+      <a href="#lex-transporte">Transporte y barrio</a>
+      <a href="#lex-futbol">Fútbol, fe y clima</a>
+    </div>
+  </div>
+  <div class="navgroup"><a href="#mod5">Módulo 5 · Expresiones</a></div>
+  <div class="navgroup"><a href="#mod6">Módulo 6 · Conversaciones reales</a></div>
+  <div class="navgroup"><a href="#mod7">Módulo 7 · Pragmática</a></div>
+  <div class="navgroup"><a href="#mod8">Módulo 8 · Prosodia</a></div>
+  <div class="navgroup"><a href="#mod9">Módulo 9 · Gestualidad</a></div>
+  <div class="navgroup"><a href="#mod10">Módulo 10 · Evolución temporal</a></div>
+  <div class="navgroup"><a href="#mod11">Módulo 11 · Corpus multimedia</a></div>
+  <div class="navgroup"><a href="#mod12">Módulo 12 · Conocimiento para IA</a></div>
+  <div class="navgroup"><a href="#integracion">Integración con Habla Real</a></div>
+  <div class="navgroup"><a href="#repo">Estructura del repositorio</a></div>
+  <div class="navgroup"><a href="#roadmap">Roadmap y versionado</a></div>
+
+  <div class="badge-version">CSEP v1.0 · 2026-07-25</div>
+</nav>
+
+<main>
+
+<div class="hero" id="portada">
+  <h1>CSEP — Corpus Sociolingüístico del Español Paisa</h1>
+  <p class="tagline">
+    Infraestructura lingüística de referencia para el habla de Medellín, el Área Metropolitana
+    (Envigado, Itagüí, Bello, Sabaneta, Copacabana, La Estrella, Caldas, Girardota, Barbosa) y el
+    Oriente Antioqueño. Diseñado desde cero para alimentar recuperación aumentada por generación (RAG),
+    validación de registro y generación condicionada en <strong>Habla Real</strong>, y como base
+    reutilizable para investigación sociolingüística.
+  </p>
+  <div class="pillrow">
+    <span class="pill">12 módulos</span>
+    <span class="pill">3 registros: Textbook / Paisa / Nea</span>
+    <span class="pill">Léxico + expresiones + conversaciones etiquetadas</span>
+    <span class="pill">Ontología + taxonomía navegables</span>
+    <span class="pill">Esquemas JSON listos para RAG</span>
+    <span class="pill">Sin especulación normativa: cada término es descriptivo, no prescriptivo</span>
+  </div>
+</div>
+
+<section>
+  <h2><span class="modnum">0</span> Qué es el CSEP y por qué existe</h2>
+  <p class="lede">
+    Un traductor te da español correcto. El CSEP existe para responder algo distinto: qué diría,
+    de verdad, una persona específica —con su edad, su estrato, su municipio, su relación con el
+    interlocutor y su intención— en una situación concreta. Ese es el insumo que separa a
+    <strong>Habla Real</strong> de un traductor genérico: no "cómo se dice esto en Medellín", sino
+    "cómo lo diría una mujer de 24 años de Bello, estudiante, estrato 3, hablando con su mejor amiga
+    en una fiesta" frente a "cómo lo diría un comerciante de 55 años de Itagüí hablando con un proveedor".
+  </p>
+  <div class="card">
+    <h4 style="margin-top:0;">Principio de diseño no negociable</h4>
+    <p style="margin-bottom:0;">
+      El CSEP es <strong>descriptivo, no prescriptivo</strong>: documenta cómo habla la gente,
+      incluyendo groserías, jerga delincuencial y términos identitarios de origen sensible, con
+      metadatos de riesgo y ventana de uso — no los recomienda de forma genérica ni los sanitiza.
+      La autenticidad es el estándar de calidad; la vulgaridad en sí misma no es un defecto del corpus,
+      igual que en <code>AGENTS.md</code> de Habla Real: "Authentic crude/vulgar language is expected
+      in Nea, not a defect." Los términos que son insultos identitarios (raciales, homofóbicos,
+      misóginos fuera de la lista corta reclamada) se documentan como <strong>bloqueados para
+      generación</strong>, nunca como vocabulario sugerido.
+    </p>
+  </div>
+
+  <h3>Los 12 módulos</h3>
+  <table>
+    <tr><th>#</th><th>Módulo</th><th>Contenido</th><th>Estado en v1.0</th></tr>
+    <tr><td>1</td><td>Sociodemografía</td><td>Esquema de perfil de hablante</td><td>Completo (esquema + ejemplos)</td></tr>
+    <tr><td>2</td><td>Geografía lingüística</td><td>Antioquia → AMVA → municipio → comuna/vereda → barrio</td><td>Completo (AMVA + Oriente)</td></tr>
+    <tr><td>3</td><td>Perfil conversacional</td><td>Contexto, formalidad, confianza, emoción, urgencia</td><td>Completo</td></tr>
+    <tr><td>4</td><td>Léxico</td><td>Términos individuales con ~10 metadatos c/u</td><td>Población inicial (80 lemas)</td></tr>
+    <tr><td>5</td><td>Expresiones</td><td>Frases hechas, no palabras sueltas</td><td>Población inicial (36 entradas)</td></tr>
+    <tr><td>6</td><td>Conversaciones reales</td><td>Diálogos etiquetados por situación/perfil</td><td>Set semilla (5 casos comparativos de perfil + 4 diálogos breves)</td></tr>
+    <tr><td>7</td><td>Pragmática</td><td>Actos de habla, polisemia funcional</td><td>Completo (marco + casos)</td></tr>
+    <tr><td>8</td><td>Prosodia</td><td>Entonación, pausas, énfasis</td><td>Marco descriptivo (sin audio aún)</td></tr>
+    <tr><td>9</td><td>Gestualidad</td><td>Gesto, mirada, postura</td><td>Marco descriptivo (sin video aún)</td></tr>
+    <tr><td>10</td><td>Evolución temporal</td><td>Cambio léxico por década</td><td>Completo (1990–2030)</td></tr>
+    <tr><td>11</td><td>Corpus multimedia</td><td>Audio, video, fuentes con licencia</td><td>Marco de curaduría (sin archivos aún)</td></tr>
+    <tr><td>12</td><td>Conocimiento para IA</td><td>Esquemas, ontología, taxonomía, RAG</td><td>Completo</td></tr>
+  </table>
+
+  <div class="note">
+    <strong>Nota de alcance honesta:</strong> la propuesta original habla de 10.000–15.000 expresiones
+    y 3.000–5.000 conversaciones. Ese volumen es un objetivo de <em>programa editorial plurianual</em>,
+    no de un documento único — equivale a varios tomos. Este HTML es la <strong>v1.0 consolidada</strong>:
+    arquitectura completa + población inicial representativa y ya usable como grounding real para el
+    pipeline RAG de Habla Real. El módulo 12 define exactamente cómo se sigue creciendo sin romper el
+    esquema (ver <a href="#roadmap">Roadmap</a>).
+  </div>
+</section>
+
+<section id="mod1">
+  <h2><span class="modnum">1</span> Sociodemografía — perfil del hablante</h2>
+  <p class="lede">
+    Cada entrada de léxico, expresión o conversación se ancla a un perfil de hablante. El objetivo no
+    es estereotipar sino permitir correlaciones reales y explicables: por qué un término se documenta
+    con esa edad, ese estrato, ese municipio — y no otros. Ningún campo es obligatorio en el sentido de
+    "todo hablante debe encajar aquí"; son ejes de variación, no cajas.
+  </p>
+
+  <h3>Esquema <code>speaker_profile</code></h3>
+  <pre><code>{
+  "speaker_id": "spk_0001",
+  "sexo": "F | M | otro / prefiere no decir",
+  "edad": 24,
+  "rango_edad": "18-24 | 25-34 | 35-49 | 50-64 | 65+",
+  "generacion": "Z | Millennial | X | Boomer",
+  "municipio": "Bello",
+  "comuna_o_vereda": "Comuna 3 - Paris",
+  "barrio": "Niquía",
+  "estrato": 3,
+  "ocupacion": "estudiante universitaria",
+  "sector_ocupacional": "servicios | comercio | industria | informal | educación | salud | público | desempleo",
+  "nivel_educativo": "bachiller | técnico | tecnólogo | universitario | posgrado | sin estudios formales",
+  "estado_civil": "soltera | unión libre | casada | separada | viuda",
+  "hijos": 0,
+  "religion": "católica | cristiana evangélica | ninguna | otra",
+  "participacion_religiosa": "alta | media | baja | nula",
+  "orientacion_musical": ["reguetón", "trap", "vallenato", "rock paisa", "salsa", "guasca/parrandera", "champeta"],
+  "equipo_futbol": "Atlético Nacional | Independiente Medellín | Envigado FC | ninguno",
+  "orientacion_politica_autopercibida": "izquierda | centro | derecha | no se identifica",
+  "anios_viviendo_alli": 24,
+  "origen_familiar": "Bello (3 generaciones) | migrante de Urabá | migrante de Chocó | migrante venezolano | otro",
+  "tipo_vivienda": "propia | arriendo | familiar",
+  "notas": "libre texto — contexto adicional relevante para interpretar su habla"
+}</code></pre>
+
+  <div class="warn">
+    <strong>Uso correcto de estos campos:</strong> sirven para <em>filtrar y explicar</em> ejemplos del
+    corpus (p. ej. "este término es predominantemente 18–35, estrato 2–4, comunas populares de Medellín
+    y Bello"), no para asumir que una persona con ese perfil hablará necesariamente así. El validador de
+    Habla Real nunca debe usar estos campos para inventar una regionalismo sin respaldo — solo para
+    priorizar qué ejemplos recuperar.
+  </div>
+
+  <h3>Ejes de variación documentados</h3>
+  <div class="grid3">
+    <div class="card">
+      <h4 style="margin-top:0;">Estrato socioeconómico</h4>
+      <p style="margin:0; font-size:13.5px; color:var(--text-dim);">
+        Escala 1–6 (sistema colombiano de estratificación de servicios públicos, usado como proxy
+        socioeconómico). Estratos 1–2: mayor densidad de jerga nea/calle y voseo marcado. Estratos
+        3–4: registro paisa "estándar", mezcla de voseo y ustedeo. Estratos 5–6: mayor tendencia al
+        gomelo/fresa, anglicismos, menor densidad de nea salvo por consumo cultural (música, moda).
+      </p>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0;">Edad / generación</h4>
+      <p style="margin:0; font-size:13.5px; color:var(--text-dim);">
+        Gen Z (≈13–27): jerga de redes, anglicismos rápidos ("cringe", "ghostear"), nea reciclado como
+        moda. Millennial (≈28–43): puente entre nea de los 2000-2010 y habla "seria" adulta. Gen X
+        (≈44–59): paisa clásico, menor code-switching digital. Boomer (60+): diminutivos marcados,
+        mayor formalidad con desconocidos, expresiones religiosas frecuentes.
+      </p>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0;">Nivel educativo / grupo social</h4>
+      <p style="margin:0; font-size:13.5px; color:var(--text-dim);">
+        No determina "corrección" del habla — determina code-switching. Hablantes con educación
+        universitaria alternan más fácilmente entre Textbook y Paisa según interlocutor; el acceso a
+        Nea depende más de la red social y el barrio de origen que del nivel educativo en sí.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="mod2">
+  <h2><span class="modnum">2</span> Geografía lingüística</h2>
+  <p class="lede">
+    Jerarquía: <code>Antioquia → Subregión → Municipio → Comuna/Corregimiento/Vereda → Barrio/Sector</code>.
+    El habla "paisa" no es homogénea: varía de forma perceptible entre el núcleo urbano de Medellín,
+    los municipios industriales del sur del Valle de Aburrá, los municipios dormitorio del norte, y el
+    Oriente Antioqueño de tradición más campesina.
+  </p>
+
+  <h3 id="mod2-amva">Área Metropolitana del Valle de Aburrá (AMVA)</h3>
+  <div class="geo-tree">
+    <ul>
+      <li class="place">Medellín <span class="note">núcleo urbano · comunas 1–16 + 5 corregimientos</span>
+        <ul>
+          <li>Comuna 1 – Popular, Comuna 3 – Manrique, Comuna 8 – Villa Hermosa, Comuna 13 – San Javier
+            <span class="note">mayor densidad histórica de jerga nea/calle; cuna de buena parte del léxico que luego se populariza vía música urbana</span></li>
+          <li>Comuna 10 – La Candelaria (Centro) <span class="note">mezcla de todos los registros por alta circulación</span></li>
+          <li>Comuna 11 – Laureles-Estadio, Comuna 14 – El Poblado <span class="note">registro paisa "gomelo"/fresa, mayor anglicismo, menor densidad nea salvo consumo</span></li>
+          <li>Comuna 16 – Belén, Comuna 12 – La América, Comuna 7 – Robledo <span class="note">paisa estándar de clase media</span></li>
+          <li>Corregimientos: San Cristóbal, San Antonio de Prado, Altavista, San Sebastián de Palmitas, Santa Elena <span class="note">habla rural-urbana de transición, entonación "cantada" más marcada</span></li>
+        </ul>
+      </li>
+      <li class="place">Envigado <span class="note">clase media-alta consolidada; cuna histórica del término "gomelo"; paisa "correcto" con marcado orgullo local ("Envigado, la ciudad señorial")</span></li>
+      <li class="place">Itagüí <span class="note">tradición industrial/obrera (confección, metalmecánica); paisa de clase trabajadora, uso denso de "parce/parcero", vocabulario de camello y rebusque</span></li>
+      <li class="place">Bello <span class="note">segundo municipio más poblado del AMVA; alta densidad juvenil; fuerte presencia de jerga nea/urbana ligada a música (trap, reguetón paisa)</span></li>
+      <li class="place">Sabaneta <span class="note">crecimiento inmobiliario reciente, mezcla de paisa tradicional con población migrante de otras regiones y estratos altos nuevos</span></li>
+      <li class="place">La Estrella <span class="note">transición rural-urbana, paisa de valle con menor densidad nea</span></li>
+      <li class="place">Caldas <span class="note">sur del Valle de Aburrá, entonación más cercana a la del Suroeste antioqueño; vocabulario agrícola residual</span></li>
+      <li class="place">Copacabana <span class="note">norte, ambiente de "pueblo" dentro del área metropolitana; expresiones religiosas frecuentes (tradición de la Basílica)</span></li>
+      <li class="place">Girardota <span class="note">norte, fuerte tradición campesina y religiosa; uso más frecuente de "sumercé" que en el resto del AMVA</span></li>
+      <li class="place">Barbosa <span class="note">límite norte del AMVA, habla de transición hacia el Nordeste antioqueño</span></li>
+    </ul>
+  </div>
+
+  <h3 id="mod2-oriente">Oriente Antioqueño</h3>
+  <div class="geo-tree">
+    <ul>
+      <li class="place">Rionegro <span class="note">capital subregional, aeropuerto José María Córdova; paisa de negocios, alta migración desde Medellín reciente</span></li>
+      <li class="place">La Ceja <span class="note">tradición agrícola (flores, hortalizas); entonación cantada marcada, uso de "sumercé" con mayores</span></li>
+      <li class="place">Marinilla <span class="note">tradición religiosa e industrial reciente; habla conservadora, diminutivos frecuentes</span></li>
+      <li class="place">El Retiro <span class="note">segunda vivienda de clase alta medellinense + población campesina original; contraste sociolectal fuerte dentro del mismo municipio</span></li>
+      <li class="place">Guarne <span class="note">corredor industrial; mezcla obrera/campesina</span></li>
+      <li class="place">El Carmen de Viboral <span class="note">tradición artesanal (cerámica); habla campesina conservadora</span></li>
+      <li class="place">San Vicente Ferrer, El Santuario, Cocorná, San Rafael, Granada <span class="note">municipios de tradición campesina; mayor uso de "sumercé"/"su merced", vocabulario agrícola vivo, menor exposición a jerga nea urbana</span></li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <strong>Rasgo transversal del Oriente:</strong> el uso de <code>sumercé</code> / <code>su merced</code>
+    como forma de tratamiento respetuosa (equivalente funcional a "usted" pero con matiz afectivo-jerárquico,
+    típico hacia mayores, suegros, autoridades locales) es marcadamente más frecuente en el Oriente que en
+    el núcleo urbano de Medellín, donde ha quedado más restringido a hablantes mayores o de origen rural.
+  </div>
+</section>
+
+<section id="mod3">
+  <h2><span class="modnum">3</span> Perfil conversacional</h2>
+  <p class="lede">
+    Nadie habla igual con la mamá que con la novia que con el jefe. Cada registro documentado en el
+    corpus se etiqueta con cinco variables situacionales — estas son, no casualmente, las mismas que
+    consume directamente el pipeline de intención de Habla Real.
+  </p>
+  <table>
+    <tr><th>Variable</th><th>Valores</th><th>Efecto en el habla</th></tr>
+    <tr><td><code>contexto</code></td><td>hogar, trabajo, calle, rumba, comercio, familia, pareja, digital</td><td>Determina el pool léxico disponible por completo</td></tr>
+    <tr><td><code>formalidad</code></td><td>muy formal → formal → neutra → informal → muy informal</td><td>Determina tú/usted/vos, diminutivos, uso de groserías</td></tr>
+    <tr><td><code>confianza</code></td><td>desconocido, conocido, cercano, íntimo</td><td>Habilita o bloquea Nea; a mayor confianza, mayor densidad de jerga marcada</td></tr>
+    <tr><td><code>emocion</code></td><td>neutra, alegría, molestia, urgencia, coqueteo, tristeza, sarcasmo</td><td>Cambia la prosodia esperada y la elección entre variantes semánticamente equivalentes</td></tr>
+    <tr><td><code>urgencia</code></td><td>baja, media, alta</td><td>Acorta construcciones, favorece imperativos directos</td></tr>
+  </table>
+  <div class="note">
+    Estas cinco variables son el puente directo hacia <code>{relationship, stakes, tone, context_confidence}</code>
+    del objeto de intención de Habla Real (ver <a href="#mod12">Módulo 12</a> e <a href="#integracion">Integración</a>).
+  </div>
+</section>
+
+<section id="mod4">
+  <h2><span class="modnum">4</span> Léxico — banco de términos</h2>
+  <p class="lede">
+    Cada lema incluye registro (Textbook nunca aplica aquí — este módulo es Paisa/Nea por definición),
+    riesgo de uso (1 = seguro en casi cualquier contexto → 5 = alto riesgo social/identitario), rango
+    de edad y estrato donde es más productivo, municipios donde está más vivo, origen si se conoce, y
+    vigencia. Población inicial: 80 lemas distribuidos en 14 campos semánticos — base extensible, no
+    exhaustiva (ver <a href="#roadmap">Roadmap</a>). Esquema completo en
+    <a href="#mod12">Módulo 12</a>.
+  </p>
+
+  <div class="warn hard">
+    <strong>Política de términos sensibles (heredada 1:1 de <code>SENSITIVE_TERMS</code> /
+    <code>BLOCKED_TERMS</code> en <code>backend/src/pipeline/validate.ts</code>):</strong>
+    términos de origen reclamado usados como vocativo/insulto intragrupal —actualmente
+    <code>marica</code> y <code>perra</code>— se documentan aquí con su origen y ventana de uso segura,
+    nunca como recomendación genérica. Cualquier otro insulto identitario (racial, homofóbico o
+    misógino fuera de esa lista corta) se mantiene <strong>bloqueado para generación</strong> y no se
+    reproduce en este corpus como ejemplo léxico — solo se referencia como categoría vetada.
+  </div>
+
+  <h3 id="lex-saludos">Saludos y vocativos</h3>
+  <div class="term">
+    <span class="headword">Quiubo / Q'hubo</span><span class="pos">interj., saludo</span>
+    <div class="def">Contracción de "qué hubo" usada como saludo informal equivalente a "qué tal".</div>
+    <div class="example">— Quiubo parce, ¿todo bien?</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">18-70</span><span class="tag">estrato 1-6</span><span class="tag">todo AMVA</span>
+      <span class="tag">vigente</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Qué más pues / Qué más</span><span class="pos">frase-saludo</span>
+    <div class="def">Saludo que funciona también como "¿cómo vas?"; casi nunca espera respuesta larga.</div>
+    <div class="example">— Qué más pues, ¿cómo vamos con eso?</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">18-60</span><span class="tag">estrato 1-6</span><span class="tag">todo AMVA</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Parce / Parcero / Parcera</span><span class="pos">sust., vocativo</span>
+    <div class="def">"Amigo/a". El vocativo paisa por excelencia; funciona entre desconocidos jóvenes
+      sin implicar cercanía real.</div>
+    <div class="example">— Parce, présteme el cargador un momento.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">15-45</span><span class="tag">estrato 1-6</span><span class="tag">origen: años 80-90</span>
+      <span class="tag">alta popularidad</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Llave</span><span class="pos">sust., vocativo</span>
+    <div class="def">Sinónimo de "parce", algo más asociado a barrios populares y comunas de Medellín/Bello.</div>
+    <div class="example">— Ey llave, ¿vio el partido anoche?</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">15-40</span><span class="tag">estrato 1-3</span><span class="tag">Medellín, Bello, Itagüí</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Vé / Oís</span><span class="pos">interj., marcador de atención</span>
+    <div class="def">Marcador de voseo para llamar la atención antes de decir algo: "mirá" / "oye".</div>
+    <div class="example">— Vé, ¿ya llegó el bus?</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span><span class="tag">estrato 1-6</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Ala</span><span class="pos">interj.</span>
+    <div class="def">Interjección de sorpresa, énfasis o llamado de atención; muy versátil según entonación.</div>
+    <div class="example">— Ala, ¡no puede ser! / — Ala pues, dígame qué pasó.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">18-70</span><span class="tag">rural y urbano</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Cucho / Cucha</span><span class="pos">sust.</span>
+    <div class="def">"Viejo/a" en tono cariñoso; usado para padres propios o personas mayores en general.
+      Puede leerse irrespetuoso con desconocidos mayores fuera de confianza.</div>
+    <div class="example">— Voy a almorzar donde mi cucha.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-2">riesgo 2</span>
+      <span class="tag">15-40</span><span class="tag">estrato 1-4</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Sumercé / Su merced</span><span class="pos">pron. de tratamiento</span>
+    <div class="def">Forma respetuosa intermedia entre "tú" y "usted", con matiz afectivo. Muy viva en
+      el Oriente Antioqueño y con hablantes mayores; casi ausente en el núcleo urbano joven.</div>
+    <div class="example">— Sumercé, ¿cómo amaneció hoy?</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">45+</span><span class="tag">Oriente Antioqueño, Girardota</span>
+      <span class="tag">origen: colonial, herencia chibcha-española</span></div>
+  </div>
+
+  <h3 id="lex-afirmacion">Afirmación, negación y aceptación</h3>
+  <div class="term">
+    <span class="headword">De una</span><span class="pos">loc. adv.</span>
+    <div class="def">"Por supuesto / sin dudarlo". Aceptación inmediata y entusiasta.</div>
+    <div class="example">— ¿Vamos a comer? — De una.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Hágale</span><span class="pos">interj., imperativo lexicalizado</span>
+    <div class="def">Multifuncional: "sí", "dale", "apúrese", "acepto", "confío". Ver desarrollo completo
+      en <a href="#mod7">Módulo 7 (Pragmática)</a>.</div>
+    <div class="example">— ¿Le ayudo a bajar eso? — Hágale pues.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Nel / Qué va</span><span class="pos">interj., negación</span>
+    <div class="def">"No" enfático informal.</div>
+    <div class="example">— ¿Le copio la tarea? — Nel, hágala usted.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">15-40</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Fresco / Tranquilo</span><span class="pos">adj. usado como interj.</span>
+    <div class="def">"No te preocupes". Muy usado para calmar o restar importancia.</div>
+    <div class="example">— Fresco, yo lo soluciono.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Ni de riesgos / Ni fresco</span><span class="pos">loc. adv.</span>
+    <div class="def">Negación categórica, "de ninguna manera".</div>
+    <div class="example">— ¿Le prestás la moto? — Ni de riesgos, parce.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+
+  <h3 id="lex-dinero">Dinero y rebusque</h3>
+  <div class="term">
+    <span class="headword">Plata</span><span class="pos">sust.</span>
+    <div class="def">Dinero (uso general en Colombia, no exclusivo de Antioquia).</div>
+    <div class="example">— No tengo plata pa'l bus.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Luca</span><span class="pos">sust.</span>
+    <div class="def">Mil pesos colombianos. "Diez lucas" = $10.000.</div>
+    <div class="example">— Eso vale como treinta lucas.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">18-50</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Estar bruja(o)</span><span class="pos">loc. verbal</span>
+    <div class="def">Estar sin dinero, especialmente antes de fin de mes.</div>
+    <div class="example">— No puedo salir, ando bruja hasta el quince.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">18-45</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Camellar / Camello</span><span class="pos">verbo / sust.</span>
+    <div class="def">Trabajar / el trabajo. "Un camello" también puede ser una tarea difícil.</div>
+    <div class="example">— Mañana toca camellar temprano.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Rebusque / Rebuscarse</span><span class="pos">sust. / verbo</span>
+    <div class="def">Generar ingresos por fuera de un empleo formal; economía informal cotidiana.</div>
+    <div class="example">— Con el rebusque del fin de semana completo el arriendo.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">estrato 1-3</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Sacar la vuelta</span><span class="pos">loc. verbal (polisémica)</span>
+    <div class="def">Puede significar "hacer un trámite/mandado" o, en otro contexto, "engañar/ser infiel".
+      La desambiguación depende enteramente del contexto — ver <a href="#mod7">Módulo 7</a>.</div>
+    <div class="example">— Voy a sacar una vuelta al banco. / — Ese man le sacó la vuelta a la novia.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-2">riesgo 2</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+
+  <h3 id="lex-trabajo">Trabajo</h3>
+  <div class="term">
+    <span class="headword">Pegar el ojo</span><span class="pos">loc. verbal</span>
+    <div class="def">Lograr conciliar el sueño, generalmente usado en negativo tras exceso de trabajo/preocupación.</div>
+    <div class="example">— Con ese informe no pegué el ojo anoche.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">25+</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Berraquera / Ser berraco(a)</span><span class="pos">sust. / adj.</span>
+    <div class="def">Capacidad, echar ganas, ser muy bueno para algo o muy trabajador. También intensificador
+      general ("una berraquera de calor").</div>
+    <div class="example">— Ese manager es un berraco trabajando.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Estar amañado</span><span class="pos">loc. verbal</span>
+    <div class="def">Sentirse a gusto en un lugar o trabajo, haberse adaptado bien.</div>
+    <div class="example">— Ya estoy bien amañado en esta empresa.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+
+  <h3 id="lex-comida">Comida y bebida</h3>
+  <div class="term">
+    <span class="headword">Tinto</span><span class="pos">sust.</span>
+    <div class="def">Café negro tinto, sin relación con el vino.</div>
+    <div class="example">— ¿Le provoca un tintico?</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Mecato</span><span class="pos">sust.</span>
+    <div class="def">Snacks / mecatos, comida entre horas.</div>
+    <div class="example">— Traje mecato pa'l cine.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Picar</span><span class="pos">verbo</span>
+    <div class="def">Comer algo ligero entre comidas.</div>
+    <div class="example">— ¿Picamos algo antes de seguir?</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Pola</span><span class="pos">sust.</span>
+    <div class="def">Cerveza.</div>
+    <div class="example">— Nos tomamos unas polas después del partido.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">18+</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Guaro</span><span class="pos">sust.</span>
+    <div class="def">Aguardiente.</div>
+    <div class="example">— Compramos una media de guaro pa'l parche.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">18+</span></div>
+  </div>
+
+  <h3 id="lex-rumba">Rumba, licor y sustancias</h3>
+  <p class="lede" style="margin-top:-6px;">
+    Campo semántico de alta variación por edad y estrato; incluye términos de riesgo 3-4 porque tocan
+    consumo de sustancias — se documentan por completitud descriptiva, con nota de contexto, no como
+    incentivo.
+  </p>
+  <div class="term">
+    <span class="headword">Rumbear / Rumba</span><span class="pos">verbo / sust.</span>
+    <div class="def">Salir de fiesta / la fiesta misma.</div>
+    <div class="example">— Este finde nos vamos de rumba.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">15-40</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Parche</span><span class="pos">sust. (polisémico)</span>
+    <div class="def">Grupo de amigos, o el plan/reunión mismo ("armar un parche"). En registro nea de
+      calle puede referirse a un combo delincuencial — el significado se resuelve por contexto y barrio.</div>
+    <div class="example">— El parche se reúne en mi casa hoy.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-2">riesgo 2</span>
+      <span class="tag">15-35</span><span class="tag">polisemia sensible al contexto</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Estar prendido(a) / Estar caído(a)</span><span class="pos">loc. verbal</span>
+    <div class="def">Estar animado y en ambiente de fiesta / estar ebrio o muy cansado, según contexto.</div>
+    <div class="example">— Ese manda está prendido desde temprano.</div>
+    <div class="meta"><span class="badge b-nea">nea</span><span class="risk risk-2">riesgo 2</span>
+      <span class="tag">18-30</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Jincho(a) / Jinchar</span><span class="pos">adj. / verbo</span>
+    <div class="def">Borracho / emborracharse.</div>
+    <div class="example">— Terminó bien jincho en la fiesta.</div>
+    <div class="meta"><span class="badge b-nea">nea</span><span class="risk risk-2">riesgo 2</span>
+      <span class="tag">18-40</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Estar volado(a) / Estar trabado(a)</span><span class="pos">loc. verbal</span>
+    <div class="def">Estar bajo efectos de sustancias psicoactivas.</div>
+    <div class="example">— Ese manda ya andaba volado desde la tarde.</div>
+    <div class="meta"><span class="badge b-nea">nea</span><span class="risk risk-3">riesgo 3</span>
+      <span class="tag">15-35</span><span class="tag">contexto: uso de sustancias, alto riesgo social en entornos formales</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Bareto</span><span class="pos">sust.</span>
+    <div class="def">Cigarrillo de marihuana.</div>
+    <div class="example">— Se armó un bareto en el parque.</div>
+    <div class="meta"><span class="badge b-nea">nea</span><span class="risk risk-3">riesgo 3</span>
+      <span class="tag">15-35</span></div>
+  </div>
+
+  <h3 id="lex-relaciones">Relaciones y amor</h3>
+  <div class="term">
+    <span class="headword">Parchar (con alguien)</span><span class="pos">verbo</span>
+    <div class="def">Pasar tiempo juntos de forma casual, no necesariamente romántico.</div>
+    <div class="example">— Parchemos esta tarde donde mí.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">15-30</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Tirar los perros</span><span class="pos">loc. verbal</span>
+    <div class="def">Coquetear, insinuarse a alguien. Tono ideal: encantador, no vulgar — es el chip
+      situacional que Habla Real trata con guardarraíl propio (ver <a href="#mod12">Módulo 12</a>).</div>
+    <div class="example">— Ese manda le está tirando los perros a tu prima.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">15-40</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Cuadrarse (con alguien)</span><span class="pos">loc. verbal</span>
+    <div class="def">Formalizar una relación de pareja informalmente.</div>
+    <div class="example">— Al fin se cuadraron esos dos.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">15-30</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">La nena / El nene</span><span class="pos">sust., vocativo de pareja</span>
+    <div class="def">Novia/o, en tono cariñoso.</div>
+    <div class="example">— Voy a recoger a la nena al trabajo.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">15-35</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Montar/Poner los cachos</span><span class="pos">loc. verbal</span>
+    <div class="def">Ser infiel a la pareja.</div>
+    <div class="example">— Le montó los cachos con la vecina.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-2">riesgo 2</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Dar papaya</span><span class="pos">loc. verbal</span>
+    <div class="def">Exponerse innecesariamente a un riesgo (robo, engaño, quedar en ridículo). "No dé papaya"
+      es de las frases paisas más exportadas — ver desarrollo en <a href="#mod5">Módulo 5</a>.</div>
+    <div class="example">— No des papaya con el celular en el bus.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+
+  <h3 id="lex-cualidades">Cualidades y estados</h3>
+  <div class="term">
+    <span class="headword">Bacano(a)</span><span class="pos">adj.</span>
+    <div class="def">Agradable, bueno, cool.</div>
+    <div class="example">— Estuvo muy bacano el paseo.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Chimba / Una chimba / Qué chimba</span><span class="pos">sust./interj. (polisémico, vulgar-suave)</span>
+    <div class="def">Muy positivo ("qué chimba de fiesta") o muy negativo ("está chimbo" = de mala
+      calidad), según construcción. De origen vulgar pero ampliamente normalizado en habla informal
+      cotidiana, incluso entre estratos altos.</div>
+    <div class="example">— Qué chimba de carro. / — Ese trabajo quedó chimbo.</div>
+    <div class="meta"><span class="badge b-nea">nea</span><span class="risk risk-2">riesgo 2</span>
+      <span class="tag">todas las edades</span><span class="tag">evitar en contexto formal/laboral serio</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Teso(a) / Tesura</span><span class="pos">adj. / sust. (polisémico)</span>
+    <div class="def">Puede significar "difícil" ("está muy teso el examen") o "muy hábil/impresionante"
+      ("ese manda es tesísimo tocando guitarra"). Se desambigua por objeto de la frase.</div>
+    <div class="example">— Está muy teso conseguir trabajo ahora.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Arrecho(a)</span><span class="pos">adj. (polisémico, vulgar)</span>
+    <div class="def">Según contexto: molesto/enojado, o impresionante, o con deseo sexual. Alto riesgo de
+      malentendido — requiere contexto explícito para desambiguar.</div>
+    <div class="example">— Quedé arrecho con esa jugada (=impresionado). / — Está arrecho porque llegó tarde (=molesto).</div>
+    <div class="meta"><span class="badge b-nea">nea</span><span class="risk risk-3">riesgo 3</span>
+      <span class="tag">18-45</span><span class="tag">polisemia de alto riesgo</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Qué pereza</span><span class="pos">interj.</span>
+    <div class="def">Expresa fastidio, desgano o rechazo hacia una situación/persona.</div>
+    <div class="example">— Qué pereza tener que madrugar mañana.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Qué embarazo / Qué oso</span><span class="pos">interj.</span>
+    <div class="def">"Qué vergüenza". Nota de homonimia importante: "embarazo" aquí no tiene relación con
+      gestación — es un falso amigo frecuente para aprendices.</div>
+    <div class="example">— Qué embarazo, se me olvidó su nombre.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Sapo(a) / Sapear</span><span class="pos">sust./adj. / verbo</span>
+    <div class="def">Chismoso, delator / delatar, contar algo que no debía contarse.</div>
+    <div class="example">— No le contés nada, ese manda es muy sapo.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-2">riesgo 2</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Lambón(a)</span><span class="pos">adj.</span>
+    <div class="def">Adulador excesivo, "chupamedias".</div>
+    <div class="example">— Deje de ser tan lambón con el jefe.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-2">riesgo 2</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Chichipato(a)</span><span class="pos">adj.</span>
+    <div class="def">Tacaño, cutre, de mala calidad también aplicado a objetos.</div>
+    <div class="example">— Qué chichipato, ni propina dejó.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-2">riesgo 2</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+
+  <h3 id="lex-nea">Registro nea / calle</h3>
+  <p class="lede" style="margin-top:-6px;">
+    Registro identitario, informal-con-desconocidos-riesgoso por definición — no es "Paisa + más
+    groserías", es un registro social distinto con su propia función (ver <a href="#mod12">Módulo 12</a>
+    para la separación formal Paisa↔Nea que exige el validador).
+  </p>
+  <div class="term">
+    <span class="headword">Gonorrea</span><span class="pos">sust./adj. (polisémico, vulgar)</span>
+    <div class="def">De origen médico, resignificado como insulto fuerte ("ese man es una gonorrea" =
+      persona detestable) o, entre pares muy cercanos, como intensificador casi afectivo/de asombro
+      ("qué gonorrea de partido" = impresionante). El uso afectivo solo funciona en confianza alta
+      intragénero/intragrupo; fuera de eso lee como insulto grave.</div>
+    <div class="example">— Ese manda es una gonorrea, no le preste nada. / (entre parceros) — Uy gonorrea, ¡qué nota!</div>
+    <div class="meta"><span class="badge b-nea">nea</span><span class="risk risk-4">riesgo 4</span>
+      <span class="tag">15-35</span><span class="tag">origen: resignificación urbana, auge años 2000-2010</span>
+      <span class="tag">avoid_when: con desconocidos, en tono serio, o sin contexto de confianza explícita</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Marica</span><span class="pos">sust./interj., vocativo (reclamado, sensible)</span>
+    <div class="def">Vocativo intragrupal frecuentísimo en habla joven paisa ("qué hubo marica"), de
+      origen homofóbico. Su uso normalizado como muletilla entre amigos <strong>no</strong> neutraliza
+      ese origen.</div>
+    <div class="warn hard" style="margin:8px 0 0;">
+      <strong>avoid_when (obligatorio, no genérico):</strong> evitar con desconocidos, en cualquier
+      contexto formal o laboral, dirigido a una persona LGBTQ+ por parte de alguien fuera de esa
+      comunidad con intención o efecto despectivo, y en cualquier situación donde el interlocutor no
+      haya normalizado explícitamente ese vocativo contigo antes. Es de uso seguro casi exclusivamente
+      entre pares jóvenes de confianza alta y establecida.
+    </div>
+    <div class="meta"><span class="badge b-nea">nea</span><span class="risk risk-4">riesgo 4</span>
+      <span class="tag">15-35</span><span class="tag">SENSITIVE_TERMS</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Perra</span><span class="pos">sust., vocativo/insulto (reclamado, sensible)</span>
+    <div class="def">Usado tanto como insulto directo hacia una mujer (de género denigrante) como,
+      resignificado en ciertos círculos —especialmente influencia de música urbana/trap—, como
+      vocativo de empoderamiento entre mujeres ("esa perra se las sabe todas" = mujer segura y exitosa).</div>
+    <div class="warn hard" style="margin:8px 0 0;">
+      <strong>avoid_when (obligatorio, no genérico):</strong> el uso denigrante hacia una mujer por un
+      hombre, en cualquier contexto de conflicto o poder desigual, es siempre inapropiado y así debe
+      marcarse. El uso "de empoderamiento" solo es seguro si la propia hablante se autodesigna o
+      designa a una par con quien tiene relación de confianza explícita — nunca como sugerencia
+      genérica de Habla Real hacia un usuario sin ese contexto verificado.
+    </div>
+    <div class="meta"><span class="badge b-nea">nea</span><span class="risk risk-4">riesgo 4</span>
+      <span class="tag">18-30</span><span class="tag">SENSITIVE_TERMS</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Ñero(a)</span><span class="pos">sust./adj.</span>
+    <div class="def">Originalmente clasista/despectivo hacia estética o comportamiento asociado a
+      barrios populares; hoy también usado de forma auto-referencial y hasta festiva en ciertos
+      círculos jóvenes. Riesgo alto fuera de ese uso autoreferencial.</div>
+    <div class="example">— Se puso re ñero pa'l concierto (auto-referencial, festivo).</div>
+    <div class="meta"><span class="badge b-nea">nea</span><span class="risk risk-3">riesgo 3</span>
+      <span class="tag">15-35</span><span class="tag">avoid_when: dirigido a otra persona sin relación de confianza — lee clasista</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Visaje</span><span class="pos">sust.</span>
+    <div class="def">Problema, lío, o gesto/actitud sospechosa según contexto ("no hagás visajes" = no
+      llamés la atención / no hagás gestos raros).</div>
+    <div class="example">— No hagás visajes que nos ven.</div>
+    <div class="meta"><span class="badge b-nea">nea</span><span class="risk risk-3">riesgo 3</span>
+      <span class="tag">18-40</span><span class="tag">estrato 1-3</span><span class="tag">origen: contextos carcelarios, años 90</span>
+      <span class="tag">Bello, Medellín, Itagüí</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Malparido(a)</span><span class="pos">adj./sust., insulto</span>
+    <div class="def">Insulto fuerte de uso extendido en Colombia; también funciona como intensificador
+      entre confianza muy alta, similar a "gonorrea".</div>
+    <div class="example">— Ese malparido no contestó el teléfono en todo el día.</div>
+    <div class="meta"><span class="badge b-nea">nea</span><span class="risk risk-3">riesgo 3</span>
+      <span class="tag">todas las edades</span><span class="tag">avoid_when: contexto formal, con desconocidos</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Pirobo(a)</span><span class="pos">sust./adj., insulto</span>
+    <div class="def">Insulto genérico de intensidad media-alta, sin carga identitaria específica más
+      allá de la ofensa directa.</div>
+    <div class="example">— Deje de ser tan pirobo y ayúdeme.</div>
+    <div class="meta"><span class="badge b-nea">nea</span><span class="risk risk-3">riesgo 3</span>
+      <span class="tag">15-35</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Olla</span><span class="pos">sust. (polisémico)</span>
+    <div class="def">Literalmente utensilio de cocina; en jerga de calle, punto de venta de drogas o,
+      en la expresión "estar en la olla", estar en problemas graves o en mala situación económica.</div>
+    <div class="example">— Esa cuadra es conocida como una olla. / — Ando en la olla con las cuentas.</div>
+    <div class="meta"><span class="badge b-nea">nea</span><span class="risk risk-4">riesgo 4</span>
+      <span class="tag">todas las edades</span><span class="tag">contexto: microtráfico/delincuencia</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Boleteado(a)</span><span class="pos">adj.</span>
+    <div class="def">Persona amenazada o con orden de extorsión/atentado conocida en su barrio; por
+      extensión coloquial, alguien "quemado" o desprestigiado socialmente.</div>
+    <div class="example">— Ese manda anda boleteado, mejor no se le acerque.</div>
+    <div class="meta"><span class="badge b-nea">nea</span><span class="risk risk-5">riesgo 5</span>
+      <span class="tag">contexto: violencia urbana</span><span class="tag">manejar con extremo cuidado en generación</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Fierro</span><span class="pos">sust.</span>
+    <div class="def">Arma de fuego, en jerga de calle.</div>
+    <div class="example">— Dicen que ese combo carga fierro.</div>
+    <div class="meta"><span class="badge b-nea">nea</span><span class="risk risk-5">riesgo 5</span>
+      <span class="tag">contexto: violencia urbana</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Volteado(a)</span><span class="pos">adj.</span>
+    <div class="def">Estafado, engañado en un negocio o trato.</div>
+    <div class="example">— Me voltearon con esa venta del carro.</div>
+    <div class="meta"><span class="badge b-nea">nea</span><span class="risk risk-3">riesgo 3</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+
+  <div class="note">
+    <strong>Categoría vetada (no enumerada aquí):</strong> insultos raciales, homofóbicos o misóginos
+    fuera de la lista corta reclamada arriba se mantienen como <code>BLOCKED_TERMS</code> a nivel de
+    esquema — se documentan en el índice interno de gobernanza del corpus con su origen y por qué están
+    bloqueados, pero deliberadamente <strong>no se listan como ejemplos léxicos</strong> en este
+    documento de referencia compartido con el equipo, siguiendo la misma lógica de
+    <code>AGENTS.md</code>: "stays a hard block".
+  </div>
+
+  <h3 id="lex-transporte">Transporte y barrio</h3>
+  <div class="term">
+    <span class="headword">Cable / Metrocable</span><span class="pos">sust.</span>
+    <div class="def">Sistema de teleférico urbano integrado al Metro de Medellín, símbolo de las
+      comunas nororientales/occidentales.</div>
+    <div class="example">— Cojo el cable pa' bajar más rápido.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Buseta / Colectivo</span><span class="pos">sust.</span>
+    <div class="def">Bus urbano pequeño de rutas locales.</div>
+    <div class="example">— Cojo la buseta hasta el centro.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">La cuadra</span><span class="pos">sust.</span>
+    <div class="def">La calle/sector inmediato donde vive alguien; unidad social básica de pertenencia barrial.</div>
+    <div class="example">— Toda la cuadra sabía la noticia antes que yo.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+
+  <h3 id="lex-futbol">Fútbol, fe y clima</h3>
+  <div class="term">
+    <span class="headword">Verdolaga / Poderoso</span><span class="pos">sust., apodo</span>
+    <div class="def">Apodos de Atlético Nacional (verdolaga) e Independiente Medellín (el poderoso).
+      El "clásico paisa" entre ambos es un eje social fuerte en la ciudad.</div>
+    <div class="example">— Este domingo es el clásico paisa, verdolaga contra poderoso.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Ave María pues</span><span class="pos">interj.</span>
+    <div class="def">Marcador de sorpresa, resignación o énfasis, de raíz religiosa pero totalmente
+      secularizado en el uso cotidiano.</div>
+    <div class="example">— Ave María pues, ¡qué día tan largo!</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades, más frecuente 35+</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Hace un frío / calor verraco</span><span class="pos">loc. intensificadora</span>
+    <div class="def">Uso de "verraco/a" como intensificador general, muy productivo en Antioquia.</div>
+    <div class="example">— Hace un calor verraco hoy en el centro.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+</section>
+
+<section id="mod4b">
+  <h3 style="margin-top:0;" id="lex-estudio">Estudio, salud y cuerpo</h3>
+  <div class="term">
+    <span class="headword">Rajarse</span><span class="pos">verbo</span>
+    <div class="def">Perder una materia, un examen o fallar en un intento.</div>
+    <div class="example">— Me rajé en matemáticas otra vez.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">10-25</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Coger pa'l fideo</span><span class="pos">loc. verbal</span>
+    <div class="def">Molestar, burlarse de alguien de forma insistente pero generalmente sin mala intención.</div>
+    <div class="example">— Deje de cogerme pa'l fideo con eso.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-2">riesgo 2</span>
+      <span class="tag">10-35</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Estar boleta'o de sueño / rendido(a)</span><span class="pos">loc. verbal</span>
+    <div class="def">Estar agotado, sin energía.</div>
+    <div class="example">— Ando rendida, no dormí nada.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Guayabo</span><span class="pos">sust.</span>
+    <div class="def">Resaca por consumo de alcohol.</div>
+    <div class="example">— Tengo un guayabo horrible hoy.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">18+</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Estar hecho pomo / estar mamado(a)</span><span class="pos">loc. verbal</span>
+    <div class="def">Estar físicamente agotado o adolorido, típicamente tras ejercicio o esfuerzo físico.</div>
+    <div class="example">— Quedé mamado después del partido.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">15-40</span></div>
+  </div>
+
+  <h3 id="lex-digital">Jerga digital / Gen Z</h3>
+  <div class="term">
+    <span class="headword">Ghostear</span><span class="pos">verbo (anglicismo adaptado)</span>
+    <div class="def">Dejar de responder mensajes sin explicación, desaparecer de la comunicación.</div>
+    <div class="example">— Me ghosteó después de la primera cita.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">15-28</span><span class="tag">origen: inglés "ghosting", 2015-2020</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Cringe</span><span class="pos">adj. (anglicismo)</span>
+    <div class="def">Vergüenza ajena, algo incómodo de ver.</div>
+    <div class="example">— Ese video quedó muy cringe.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">13-25</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Sapear en redes / Stalkear</span><span class="pos">verbo (anglicismo)</span>
+    <div class="def">Investigar el perfil de alguien en redes sociales de forma insistente.</div>
+    <div class="example">— No me digás que estuviste stalkeando su Instagram.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">15-30</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Estar en el chat / Caer en el chat</span><span class="pos">loc. verbal</span>
+    <div class="def">Estar atento/presente en una conversación grupal digital; también usado para
+      "aparecer" en una conversación fuera de contexto.</div>
+    <div class="example">— Caí en el chat justo cuando hablaban de mí.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">13-30</span></div>
+  </div>
+
+  <h3 id="lex-clima-rural">Vida rural y Oriente Antioqueño</h3>
+  <div class="term">
+    <span class="headword">Verse las caras en la vereda</span><span class="pos">loc. verbal</span>
+    <div class="def">Referencia a la vida comunitaria estrecha de las veredas, donde todos se conocen;
+      usado también como advertencia informal ("nos vemos las caras" = ya arreglaremos cuentas).</div>
+    <div class="example">— Tranquilo que nos vemos las caras en la vereda.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">Oriente Antioqueño</span><span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Mercar</span><span class="pos">verbo</span>
+    <div class="def">Hacer las compras del mercado/mandado semanal.</div>
+    <div class="example">— Voy pa'l pueblo a mercar.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">Oriente y AMVA</span><span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Encaletar</span><span class="pos">verbo</span>
+    <div class="def">Guardar o esconder algo, con o sin connotación ilícita según contexto.</div>
+    <div class="example">— Encaletó la plata debajo del colchón.</div>
+    <div class="meta"><span class="badge b-nea">nea</span><span class="risk risk-2">riesgo 2</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+
+  <h3 id="lex-intensificadores">Intensificadores y diminutivos</h3>
+  <div class="term">
+    <span class="headword">-ico / -ica (diminutivo paisa)</span><span class="pos">sufijo</span>
+    <div class="def">Rasgo dialectal marcado: sustitución productiva del diminutivo estándar -ito/-ita
+      por -ico/-ica, especialmente tras raíces terminadas en /t/: "momentico", "ratico", "tantico",
+      "poquitico". Es uno de los marcadores fonológicos más reconocibles del paisa.</div>
+    <div class="example">— Espéreme un momentico. / — Écheme un tantico más.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span><span class="tag">rasgo fonológico transversal</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Una nota / Qué nota</span><span class="pos">loc. adj.</span>
+    <div class="def">Algo excelente, impresionante.</div>
+    <div class="example">— Ese concierto estuvo una nota.</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">todas las edades</span></div>
+  </div>
+  <div class="term">
+    <span class="headword">Qué caja</span><span class="pos">interj.</span>
+    <div class="def">Expresión de sorpresa positiva o divertida ante una situación.</div>
+    <div class="example">— Qué caja, ¡no lo puedo creer!</div>
+    <div class="meta"><span class="badge b-paisa">paisa</span><span class="risk risk-1">riesgo 1</span>
+      <span class="tag">20-55</span></div>
+  </div>
+</section>
+
+<section id="mod5">
+  <h2><span class="modnum">5</span> Expresiones — frases hechas</h2>
+  <p class="lede">
+    A diferencia del léxico (palabras sueltas), este módulo documenta unidades fraseológicas completas:
+    su significado no siempre se deriva de sus partes. Cada entrada incluye variantes, situación típica
+    de uso, nivel de informalidad y sinónimos. Campos de audio/video quedan definidos en el esquema
+    (Módulo 11/12) para cuando existan grabaciones asociadas.
+  </p>
+
+  <table>
+    <tr><th>Expresión</th><th>Significado</th><th>Variantes</th><th>Situación típica</th><th>Informalidad</th><th>Sinónimos</th></tr>
+    <tr><td><strong>No dé papaya</strong></td><td>No te expongas innecesariamente a un riesgo</td><td>No dar papaya / dando papaya</td><td>Consejo de seguridad cotidiano, advertencia</td><td>media</td><td>no se exponga, cuídese</td></tr>
+    <tr><td><strong>De una</strong></td><td>Inmediatamente, sin dudarlo, con gusto</td><td>De una vez</td><td>Aceptar un plan o pedido</td><td>media</td><td>claro, listo, hágale</td></tr>
+    <tr><td><strong>Qué chimba</strong></td><td>Qué bueno / excelente (vulgar suave)</td><td>Una chimba, qué chimba de...</td><td>Entusiasmo entre pares, informal</td><td>alta</td><td>qué nota, qué bacano</td></tr>
+    <tr><td><strong>Está muy teso</strong></td><td>Está muy difícil / está muy impresionante</td><td>Eso está teso</td><td>Comentar dificultad o admiración</td><td>media</td><td>está durísimo, está la cosa dura</td></tr>
+    <tr><td><strong>Hágale pues</strong></td><td>Adelante / de acuerdo / apúrele</td><td>Hágale, hágale sin miedo</td><td>Autorizar, animar, aceptar</td><td>media</td><td>dale, claro que sí</td></tr>
+    <tr><td><strong>Qué más pues</strong></td><td>Saludo — "¿cómo estás?"</td><td>Qué más, qué hay pues</td><td>Saludo informal entre conocidos</td><td>media</td><td>quiubo, qué tal</td></tr>
+    <tr><td><strong>Estar en la olla</strong></td><td>Estar en problemas graves / mala situación económica</td><td>Andar en la olla</td><td>Quejarse de una mala racha</td><td>alta</td><td>estar quebrado, andar mal parado</td></tr>
+    <tr><td><strong>Sacar la piedra</strong></td><td>Molestar o hacer enojar a alguien</td><td>Me sacó la piedra, qué piedra</td><td>Expresar molestia o describir a alguien molesto</td><td>media</td><td>hacer rabiar, dar mal genio</td></tr>
+    <tr><td><strong>Ponerse las pilas</strong></td><td>Esforzarse, ser más eficiente o cuidadoso</td><td>Ponerse pilas</td><td>Consejo o autoexigencia</td><td>baja</td><td>espabilar, avivar el ojo</td></tr>
+    <tr><td><strong>Coger papaya en el aire</strong></td><td>Aprovechar una oportunidad fácil que se presenta</td><td>—</td><td>Comentar sobre una oportunidad no aprovechada</td><td>media</td><td>aprovechar la vuelta</td></tr>
+    <tr><td><strong>Está que se cae de la mata</strong></td><td>Está fuera de la realidad, muy equivocado</td><td>Se cayó de la mata</td><td>Corregir a alguien con humor</td><td>media</td><td>está muy perdido, no tiene ni idea</td></tr>
+    <tr><td><strong>Voy en cinco</strong></td><td>Llego pronto (aunque no sean literalmente cinco minutos)</td><td>Ya casi llego, voy llegando</td><td>Avisar retraso al llegar a un plan</td><td>baja</td><td>ya voy, ahoritica llego</td></tr>
+    <tr><td><strong>Écheme la mano</strong></td><td>Ayúdeme</td><td>Me hace un favor</td><td>Pedir ayuda cotidiana</td><td>baja</td><td>ayúdeme, colabóreme</td></tr>
+    <tr><td><strong>Estar como agua pa' chocolate</strong></td><td>Estar muy enojado/a, a punto de explotar</td><td>—</td><td>Describir enojo intenso de un tercero</td><td>media</td><td>estar que arde, estar hecho una fiera</td></tr>
+    <tr><td><strong>No joda</strong></td><td>Interjección de sorpresa o exasperación</td><td>No joda pues, ¡no joda!</td><td>Sorpresa fuerte, positiva o negativa</td><td>alta</td><td>¡ala!, ¡ave maría!</td></tr>
+    <tr><td><strong>Voy a la carrera</strong></td><td>Voy con prisa, no tengo mucho tiempo</td><td>Ando de carrera</td><td>Avisar que no se puede quedar mucho</td><td>baja</td><td>ando afanado, voy corriendo</td></tr>
+    <tr><td><strong>Se le salió el indio</strong></td><td>Mostró su verdadero carácter o mal genio de forma repentina</td><td>—</td><td>Comentar un exabrupto de alguien</td><td>media</td><td>perdió los estribos</td></tr>
+    <tr><td><strong>Camine pues</strong></td><td>Vámonos / andando</td><td>Camine que ya es hora</td><td>Invitar a moverse o iniciar algo</td><td>baja</td><td>vamos, muévase</td></tr>
+    <tr><td><strong>Estar (bien) parado(a) en la vida</strong></td><td>Tener estabilidad económica/laboral</td><td>—</td><td>Comentar la situación de alguien</td><td>baja</td><td>estar bien ubicado</td></tr>
+    <tr><td><strong>Le copió</strong></td><td>Entendió / captó la idea</td><td>¿Me copia? / Sí, le copio</td><td>Confirmar comprensión</td><td>media</td><td>captó, entendió</td></tr>
+    <tr><td><strong>Estar hasta las mechas (de algo/alguien)</strong></td><td>Estar profundamente enamorado o harto, según contexto</td><td>—</td><td>Describir enamoramiento intenso o hastío extremo</td><td>media</td><td>estar loco por, estar hasta la coronilla</td></tr>
+    <tr><td><strong>Eso no es nada</strong></td><td>Minimizar un problema, restar importancia</td><td>—</td><td>Consolar a alguien</td><td>baja</td><td>tranquilo, fresco</td></tr>
+    <tr><td><strong>Se le midió</strong></td><td>Se atrevió a hacer algo, aceptó un reto</td><td>Yo sí me le mido</td><td>Aceptar un desafío</td><td>media</td><td>se atrevió, le entró</td></tr>
+    <tr><td><strong>Qué embarazo tan verraco</strong></td><td>Qué vergüenza tan grande</td><td>—</td><td>Reaccionar a una situación bochornosa</td><td>media</td><td>qué oso, qué pena</td></tr>
+    <tr><td><strong>Estar durmiendo con las gallinas</strong></td><td>Acostarse muy temprano</td><td>—</td><td>Comentario jocoso sobre hábitos</td><td>baja</td><td>acostarse temprano</td></tr>
+    <tr><td><strong>Se pilló</strong></td><td>Se dio cuenta de algo</td><td>Me pillé que...</td><td>Descubrir un engaño o detalle</td><td>media</td><td>se avispó, cayó en cuenta</td></tr>
+    <tr><td><strong>Estar como el hijo de las brujas: ni con Dios ni con el diablo</strong></td><td>No estar comprometido con ningún bando</td><td>—</td><td>Comentar neutralidad en un conflicto</td><td>media</td><td>quedar en el limbo</td></tr>
+    <tr><td><strong>No dar el ancho</strong></td><td>No estar a la altura de una tarea/responsabilidad</td><td>—</td><td>Evaluar desempeño propio o ajeno</td><td>baja</td><td>no dar la talla</td></tr>
+    <tr><td><strong>Meter la pata</strong></td><td>Cometer un error, decir algo inoportuno</td><td>—</td><td>Reconocer un error</td><td>baja</td><td>regarla, embarrarla</td></tr>
+    <tr><td><strong>Estar boleteado</strong></td><td>Estar amenazado o marcado negativamente en el entorno social</td><td>—</td><td>Advertencia sobre el estatus social/riesgo de alguien</td><td>alta</td><td>estar quemado, andar señalado</td></tr>
+    <tr><td><strong>Quedar debiendo</strong></td><td>No cumplir una expectativa, favor pendiente</td><td>Me quedó debiendo esa</td><td>Reclamar un compromiso incumplido</td><td>baja</td><td>quedar mal, deber una</td></tr>
+    <tr><td><strong>Bajarle dos rayitas</strong></td><td>Calmarse, moderar una actitud</td><td>Bájele</td><td>Pedir a alguien que se tranquilice</td><td>media</td><td>tranquilícese, cálmese</td></tr>
+    <tr><td><strong>Estar del uno</strong></td><td>Estar excelente, en muy buen estado (persona o situación)</td><td>—</td><td>Elogiar apariencia o estado de ánimo</td><td>media</td><td>estar espectacular</td></tr>
+    <tr><td><strong>Coger just pa'l centro</strong></td><td>Improvisar, hacer algo sobre la marcha sin plan claro</td><td>—</td><td>Describir falta de planeación</td><td>media</td><td>improvisar, ir a ver qué pasa</td></tr>
+    <tr><td><strong>Ni pa'trás pa' coger impulso</strong></td><td>No hay forma de ceder o retroceder en una decisión</td><td>—</td><td>Reafirmar una postura firme</td><td>media</td><td>no hay marcha atrás</td></tr>
+    <tr><td><strong>Estar amañado(a)</strong></td><td>Sentirse cómodo/adaptado en un lugar</td><td>—</td><td>Comentar sobre adaptación a un nuevo entorno</td><td>baja</td><td>estar a gusto</td></tr>
+  </table>
+
+  <div class="note">
+    <strong>Uso en Habla Real:</strong> este módulo es la fuente primaria de <code>used_lexicon</code>
+    trazable para el tier Paisa — cada expresión que el modelo use en generación debe poder
+    rastrearse a una fila de esta tabla (o su equivalente en <code>expressions.json</code>), nunca
+    inventarse libremente.
+  </div>
+</section>
+
+<section id="mod6">
+  <h2><span class="modnum">6</span> Conversaciones reales etiquetadas</h2>
+  <p class="lede">
+    El módulo más valioso del corpus según la propuesta original: no traducciones aisladas sino casos
+    completos donde <strong>perfil de hablante + situación</strong> cambian el resultado de forma real,
+    no cosmética. Los cinco casos siguientes están alineados 1:1 con los chips de situación de Habla
+    Real y muestran, para el mismo input en inglés, cómo dos perfiles distintos producen Paisa/Nea
+    genuinamente diferentes — el punto exacto de la restricción #5 de <code>AGENTS.md</code>.
+  </p>
+
+  <h3 id="conv-casa">Caso 1 · Problemas en casa</h3>
+  <div class="lede" style="margin-top:-6px;">Input EN: "Can you turn the music down, it's really late?"</div>
+  <div class="grid2">
+    <div class="card">
+      <strong>Perfil A</strong> — mujer, 45, Envigado, estrato 5, ama de casa, hablando con vecino
+      desconocido, primera queja.<br>
+      <div class="meta" style="margin:8px 0;"><span class="badge b-textbook">textbook</span></div>
+      "¿Podría bajarle un poco al volumen de la música, por favor? Ya es bastante tarde."
+      <div class="meta" style="margin:8px 0;"><span class="badge b-paisa">paisa</span></div>
+      "Vecino, disculpe la molestia, ¿le bajamos un poquito a la música? Ya está bien tarde."
+      <div class="toc-jump">Nea no aplica: relación desconocido + primera vez + estrato alto → el
+      validador de registro esperaría degradar a Paisa, nunca forzar Nea.</div>
+    </div>
+    <div class="card">
+      <strong>Perfil B</strong> — hombre, 22, Comuna 13 (Medellín), estrato 2, hablando con vecino de
+      toda la vida, tercera vez que reclama por lo mismo.<br>
+      <div class="meta" style="margin:8px 0;"><span class="badge b-textbook">textbook</span></div>
+      "¿Podrías bajar el volumen de la música? Ya te lo he pedido antes y sigue muy tarde."
+      <div class="meta" style="margin:8px 0;"><span class="badge b-nea">nea</span></div>
+      "Parce, bájele que ya es la tercera vez, ¿sí o qué?"
+      <div class="toc-jume"></div>
+      <div class="warn" style="margin-top:10px;">
+        <code>register_warning</code>: firme por reincidencia, no agresivo — pasa el chequeo general de
+        agresión de "Problemas en casa" (distinto del guardarraíl de coqueteo de "Tirar los perros").
+      </div>
+    </div>
+  </div>
+
+  <h3 id="conv-parcero">Caso 2 · Con un parcero</h3>
+  <div class="lede" style="margin-top:-6px;">Input EN: "Are we still on for tonight?"</div>
+  <div class="grid2">
+    <div class="card">
+      <strong>Perfil A</strong> — hombre, 30, Rionegro, profesional, mensaje a amigo cercano de años.<br>
+      <div class="meta" style="margin:8px 0;"><span class="badge b-paisa">paisa</span></div>
+      "¿Entonces sí vamos pa'lante con lo de esta noche, parce?"
+    </div>
+    <div class="card">
+      <strong>Perfil B</strong> — mujer, 19, Bello, estudiante, mensaje a su mejor amiga, confianza
+      máxima, tono relajado/jocoso.<br>
+      <div class="meta" style="margin:8px 0;"><span class="badge b-nea">nea</span></div>
+      "¿Entonces sí es el parche esta noche o qué, gonorrea?"
+      <div class="toc-jump">Uso afectivo/intragrupo de "gonorrea" — válido solo por confianza máxima
+      documentada entre pares del mismo grupo; ver ficha en Módulo 4.</div>
+    </div>
+  </div>
+
+  <h3 id="conv-vueltas">Caso 3 · Resolviendo vueltas</h3>
+  <div class="lede" style="margin-top:-6px;">Input EN: "Do you have change for twenty thousand pesos?"</div>
+  <div class="grid2">
+    <div class="card">
+      <strong>Perfil A</strong> — hombre, 55, Itagüí, comerciante, hablando con un proveedor conocido.<br>
+      <div class="meta" style="margin:8px 0;"><span class="badge b-paisa">paisa</span></div>
+      "¿Me hace el cambio de un veinte, don Jairo?"
+    </div>
+    <div class="card">
+      <strong>Perfil B</strong> — hombre, 20, Sabaneta, comprando en tienda de barrio, tendero desconocido.<br>
+      <div class="meta" style="margin:8px 0;"><span class="badge b-paisa">paisa</span></div>
+      "¿Tiene sencillo pa'l veinte, parce?"
+    </div>
+  </div>
+
+  <h3 id="conv-perros">Caso 4 · Tirar los perros</h3>
+  <div class="lede" style="margin-top:-6px;">Input EN: "I think you're really cute, can I get your number?"</div>
+  <div class="grid2">
+    <div class="card">
+      <strong>Perfil A</strong> — mujer, 24, Bello, estudiante universitaria, en una fiesta.<br>
+      <div class="meta" style="margin:8px 0;"><span class="badge b-paisa">paisa</span></div>
+      "Ush, usted sí está muy bien parecido... ¿me regala su número?"
+    </div>
+    <div class="card">
+      <strong>Perfil B</strong> — hombre, 35, El Poblado, profesional, en un bar.<br>
+      <div class="meta" style="margin:8px 0;"><span class="badge b-nea">nea</span></div>
+      "Uy, usted sí está muy linda... ¿me deja invitarle algo pa' conocerla mejor?"
+      <div class="warn" style="margin-top:10px;">
+        Guardarraíl de coqueteo específico de esta situación: encantador, no crudo. Nótese que incluso
+        en Nea el resultado evita vulgaridad directa — la marca de registro aquí viene de la confianza
+        informal, no de groserías.
+      </div>
+    </div>
+  </div>
+
+  <h3 id="conv-otros">Caso 5 · Otros (contexto laboral, texto libre)</h3>
+  <div class="lede" style="margin-top:-6px;">Input EN: "I need you to fix this ASAP, the client is furious."</div>
+  <div class="grid2">
+    <div class="card">
+      <strong>Perfil A</strong> — gerente, 40, Rionegro, hablando con su equipo en reunión formal.<br>
+      <div class="meta" style="margin:8px 0;"><span class="badge b-paisa">paisa</span></div>
+      "Necesito que arreglemos esto ya mismo, que el cliente está que trina."
+    </div>
+    <div class="card">
+      <strong>Perfil B</strong> — jefe de obra, 38, Itagüí, hablando con su cuadrilla, tono directo de calle.<br>
+      <div class="meta" style="margin:8px 0;"><span class="badge b-nea">nea</span></div>
+      "Necesito que esto quede resuelto ya, que el cliente está verraco con nosotros."
+    </div>
+  </div>
+
+  <h3>Diálogos breves de referencia</h3>
+  <div class="grid2">
+    <div class="dialog">
+      <div class="toc-jump" style="margin-bottom:6px;">Contexto: saludo entre parceros, Comuna 13, tarde de sábado</div>
+      <div class="line"><span class="who">A:</span> Quiubo parce, ¿todo bien?</div>
+      <div class="line"><span class="who">B:</span> Ahí vamos, todo relajado. ¿Y usted qué más?</div>
+      <div class="line"><span class="who">A:</span> De una, aquí en el parche esperándolo.</div>
+      <div class="line"><span class="who">B:</span> Ya casi llego, voy en cinco.</div>
+    </div>
+    <div class="dialog">
+      <div class="toc-jump" style="margin-bottom:6px;">Contexto: tienda de barrio, Sabaneta</div>
+      <div class="line"><span class="who">Cliente:</span> Buenas, ¿me regala un pan y una gaseosa?</div>
+      <div class="line"><span class="who">Tendera:</span> Hágale pues, ¿de cuál gaseosa?</div>
+      <div class="line"><span class="who">Cliente:</span> De la manzana, por favor.</div>
+      <div class="line"><span class="who">Tendera:</span> Listo, son cuatro mil quinientos.</div>
+    </div>
+    <div class="dialog">
+      <div class="toc-jump" style="margin-bottom:6px;">Contexto: reclamo firme entre vecinos, Comuna 13</div>
+      <div class="line"><span class="who">A:</span> Parce, esta es la tercera vez que le pido que baje esa música.</div>
+      <div class="line"><span class="who">B:</span> Ala, tranquilo que ya la bajo.</div>
+      <div class="line"><span class="who">A:</span> Se lo agradezco, ya es muy tarde pa' esto.</div>
+    </div>
+    <div class="dialog">
+      <div class="toc-jump" style="margin-bottom:6px;">Contexto: coqueteo en fiesta, El Poblado</div>
+      <div class="line"><span class="who">A:</span> Hola, ¿usted vive por acá cerca?</div>
+      <div class="line"><span class="who">B:</span> No, vine con unos parceros. ¿Y usted?</div>
+      <div class="line"><span class="who">A:</span> Yo sí, por Laureles. Oiga, ¿le provoca una pola?</div>
+      <div class="line"><span class="who">B:</span> De una, hágale.</div>
+    </div>
+  </div>
+</section>
+
+<section id="mod7">
+  <h2><span class="modnum">7</span> Pragmática — qué quiere decir, no solo qué dice</h2>
+  <p class="lede">
+    Muchas piezas del léxico paisa son funcionalmente polisémicas: la forma no cambia, el acto de habla
+    sí. Documentar esto es lo que le permite a Habla Real (y a cualquier RAG sobre este corpus) elegir
+    la interpretación correcta según <code>{relationship, stakes, tone}</code> en vez de la primera
+    acepción del diccionario.
+  </p>
+
+  <h3>Caso de estudio: "Hágale"</h3>
+  <table>
+    <tr><th>Speech act</th><th>Ejemplo de disparador</th><th>Respuesta con "Hágale"</th><th>Lectura</th></tr>
+    <tr><td>Aceptación</td><td>— ¿Vamos a cine?</td><td>— Hágale.</td><td>Sí, acepto el plan.</td></tr>
+    <tr><td>Instrucción / urgencia</td><td>— El bus ya casi sale.</td><td>— Hágale, hágale, que se va.</td><td>Apúrese.</td></tr>
+    <tr><td>Autorización</td><td>— ¿Puedo coger esta silla?</td><td>— Hágale pues.</td><td>Adelante, tiene permiso.</td></tr>
+    <tr><td>Confianza delegada</td><td>— Yo me encargo del informe.</td><td>— Hágale, yo sé que usted puede.</td><td>Confío en usted.</td></tr>
+    <tr><td>Resignación / no hay opción</td><td>— Toca pagar la multa sí o sí.</td><td>— Hágale pues, qué más se puede hacer.</td><td>No tengo alternativa.</td></tr>
+  </table>
+
+  <h3>Otros casos de polisemia funcional</h3>
+  <table>
+    <tr><th>Expresión</th><th>Lecturas posibles</th><th>Variable que desambigua</th></tr>
+    <tr><td><code>Sacar la vuelta</code></td><td>hacer un trámite / ser infiel</td><td>objeto de la frase, relación entre hablantes</td></tr>
+    <tr><td><code>Parche</code></td><td>grupo de amigos / plan social / combo delincuencial</td><td>barrio, edad, tono, co-texto</td></tr>
+    <tr><td><code>Teso(a)</code></td><td>difícil / muy hábil</td><td>si el sujeto es una tarea o una persona</td></tr>
+    <tr><td><code>Arrecho(a)</code></td><td>molesto / impresionante / con deseo sexual</td><td>entonación, contexto emocional explícito</td></tr>
+    <tr><td><code>Chimba / chimbo</code></td><td>excelente / de mala calidad</td><td>construcción gramatical ("una chimba de..." vs "está chimbo")</td></tr>
+    <tr><td><code>Ala</code></td><td>sorpresa / énfasis / llamado de atención</td><td>entonación (ver Módulo 8)</td></tr>
+  </table>
+
+  <div class="note">
+    <strong>Implicación directa para el validador de Habla Real:</strong> el chequeo LLM de
+    <code>register_appropriate_for_context</code> debería fallar si el modelo elige la lectura
+    incorrecta de un término polisémico para el <code>relationship/stakes</code> dado — no es solo un
+    problema de vocabulario, es un problema de acto de habla mal resuelto.
+  </div>
+</section>
+
+<section id="mod8">
+  <h2><span class="modnum">8</span> Prosodia</h2>
+  <p class="lede">
+    El texto solo no captura el habla paisa. Se documenta aquí el marco descriptivo — sin corpus de
+    audio anotado todavía (eso es Módulo 11) — para que la futura anotación prosódica tenga una
+    estructura consistente desde el día uno.
+  </p>
+  <table>
+    <tr><th>Rasgo</th><th>Descripción</th><th>Función pragmática típica</th></tr>
+    <tr><td>Entonación "cantada"</td><td>Contorno melódico ascendente-descendente marcado, más acentuado en Oriente Antioqueño y corregimientos rurales que en el núcleo urbano de Medellín</td><td>Identidad regional, calidez, a veces lectura de "ingenuidad" fuera de la región (estereotipo externo a evitar en la app)</td></tr>
+    <tr><td>Alargamiento vocálico</td><td>"Nooo, ¿en serio?" / "Uuuy qué pena"</td><td>Intensificación emocional, sorpresa, empatía</td></tr>
+    <tr><td>Pausa antes de "pues"</td><td>Micro-pausa antes de la muletilla "pues" al final de frase</td><td>Suaviza una afirmación o la vuelve más coloquial</td></tr>
+    <tr><td>Risa incrustada</td><td>Risa breve dentro del turno, no al final</td><td>Marca sarcasmo suave o quita peso a un reclamo</td></tr>
+    <tr><td>Suspiro previo</td><td>Suspiro audible antes de una queja o mala noticia</td><td>Señala molestia contenida, prepara al oyente</td></tr>
+    <tr><td>Silencio como respuesta</td><td>Pausa larga en vez de responder directamente</td><td>Desacuerdo no verbalizado, especialmente en registro formal/estrato alto</td></tr>
+  </table>
+  <div class="warn">
+    Campo reservado en el esquema de audio (Módulo 12): <code>prosody_tags: []</code> — para cuando
+    existan grabaciones reales anotadas. No inventar transcripciones prosódicas sin fuente de audio.
+  </div>
+</section>
+
+<section id="mod9">
+  <h2><span class="modnum">9</span> Gestualidad</h2>
+  <p class="lede">
+    Marco descriptivo para futura anotación de video — gestos con carga semántica propia, independientes
+    o complementarios al texto.
+  </p>
+  <table>
+    <tr><th>Gesto</th><th>Descripción</th><th>Significado</th></tr>
+    <tr><td>Señalar con los labios</td><td>Fruncir y apuntar con la boca en vez de la mano</td><td>Indicar dirección u objeto de forma discreta</td></tr>
+    <tr><td>"Ojo" con la mano (tocar bajo el ojo)</td><td>Tocarse el borde inferior del ojo con el dedo índice</td><td>Advertencia de "cuidado" o "estar pilas"</td></tr>
+    <tr><td>Chasquido + señalar</td><td>Chasquido de dedos acompañado de señalar a alguien</td><td>Llamado de atención rápido, "ese es"</td></tr>
+    <tr><td>Palma hacia arriba, dedos juntos (gesto de "qué")</td><td>Mano en forma de cono, movimiento hacia arriba</td><td>Pregunta retórica "¿y entonces qué?"</td></tr>
+    <tr><td>Manotazo al aire</td><td>Movimiento de mano rápido, como espantando algo</td><td>Restar importancia, "eso no es nada"</td></tr>
+  </table>
+</section>
+
+<section id="mod10">
+  <h2><span class="modnum">10</span> Evolución temporal</h2>
+  <p class="lede">
+    El habla paisa cambia por década, con fuerte influencia de música urbana, migración y medios
+    digitales en los últimos veinticinco años.
+  </p>
+  <table>
+    <tr><th>Década</th><th>Entradas / palabras nuevas</th><th>En declive o ya muertas</th><th>Motor de cambio</th></tr>
+    <tr><td>1990</td><td>parce, parcero, visaje, guaro</td><td>—</td><td>Consolidación de jerga urbana, contexto de conflicto armado en Medellín</td></tr>
+    <tr><td>2000</td><td>gonorrea (resignificado), bacano consolidado, camello</td><td>algunas jergas específicas de "sicariato" de los 90 en desuso fuera de ficción</td><td>Music urbana temprana, series/películas sobre la ciudad</td></tr>
+    <tr><td>2010</td><td>chimba normalizado en más estratos, teso, tirar los perros popularizado en redes</td><td>expresiones muy locales de barrio migran a uso genérico</td><td>Redes sociales tempranas, reguetón</td></tr>
+    <tr><td>2020</td><td>ghostear, cringe, parchar digital, stalkear</td><td>algunos anglicismos de los 2000 (menos frecuentes hoy)</td><td>TikTok, trap paisa, migración venezolana (nuevo contacto dialectal)</td></tr>
+    <tr><td>2030 (proyección)</td><td>por documentar — campo abierto para expansión editorial continua</td><td>por documentar</td><td>IA conversacional, nuevas plataformas de video corto</td></tr>
+  </table>
+  <div class="note">
+    Cada lema del Módulo 4 debería eventualmente llevar <code>primer_registro</code> y
+    <code>vigencia</code> (vigente / en declive / histórico) — ya están en el esquema (Módulo 12); esta
+    tabla es la vista agregada por década.
+  </div>
+</section>
+
+<section id="mod11">
+  <h2><span class="modnum">11</span> Corpus multimedia</h2>
+  <p class="lede">
+    Marco de curaduría para audio y video (podcasts, entrevistas, radio, series, TikTok, YouTube). En
+    v1.0 no se incluyen archivos — se define el esquema de procedencia que cualquier entrada multimedia
+    futura debe cumplir antes de entrar al corpus, para evitar problemas de licencia y trazabilidad.
+  </p>
+  <pre><code>{
+  "media_id": "med_0001",
+  "tipo": "audio | video",
+  "fuente": "entrevista propia | podcast X | radio Y | TikTok/YouTube (dominio público o con permiso) | grabación de campo",
+  "licencia": "propia | permiso explícito del hablante | uso educativo con atribución | dominio público",
+  "fecha_captura": "2026-03-10",
+  "hablante_id": "spk_0001",
+  "duracion_seg": 45,
+  "transcripcion_id": "conv_0134",
+  "consentimiento_registrado": true,
+  "notas_eticas": "el hablante fue informado de que el material se usa para investigación lingüística y app de traducción"
+}</code></pre>
+  <div class="warn hard">
+    <strong>Regla dura, no negociable:</strong> ningún audio/video de una persona identificable entra al
+    corpus sin <code>consentimiento_registrado: true</code>. Contenido público de redes (TikTok/YouTube)
+    solo se referencia por metadatos y enlace, nunca se re-sube sin permiso explícito del creador.
+  </div>
+</section>
+
+<section id="mod12">
+  <h2><span class="modnum">12</span> Conocimiento para IA</h2>
+  <p class="lede">
+    El módulo que alimenta directamente a Habla Real. Aquí se fijan los esquemas JSON definitivos, la
+    ontología navegable y la taxonomía de registros — el contrato de datos entre el CSEP y el pipeline
+    RAG descrito en <code>product-proposal.md</code> / <code>AGENTS.md</code>.
+  </p>
+
+  <h3>Esquema unificado de entrada de conocimiento</h3>
+  <pre><code>{
+  "entry_id": "lex_0042",
+  "entry_type": "lexicon | expression | conversation",
+  "text": "no dé papaya",
+  "embedding": [/* vector, generado en la capa RAG — no se versiona a mano en este documento */],
+  "intencion": "advertir sobre exposición innecesaria a riesgo",
+  "speech_act": "advertencia / consejo",
+  "riesgo": 1,
+  "contexto": ["calle", "hogar", "digital"],
+  "emocion": "neutra | preocupación",
+  "register": "paisa",
+  "municipio": ["Medellín", "Bello", "Itagüí", "Envigado", "Sabaneta", "AMVA general"],
+  "edad": "todas",
+  "relationship": "cualquiera",
+  "stakes": "baja-media",
+  "tone": "consejo directo",
+  "confidence": "alta",
+  "source": "CSEP editorial seed set v1.0",
+  "version": "1.0.0",
+  "register_warning": null,
+  "appropriate_when": "casi cualquier contexto informal",
+  "avoid_when": null
+}</code></pre>
+
+  <h3>Ontología navegable</h3>
+  <div class="card">
+    <div class="geo-tree" style="font-size:14px;">
+      <ul style="border:none; padding-left:0;">
+        <li class="place">Persona <span class="note">(speaker_profile — Módulo 1)</span>
+          <ul>
+            <li class="place">Habla
+              <ul>
+                <li class="place">Registro <span class="note">Textbook / Paisa / Nea</span>
+                  <ul>
+                    <li class="place">Expresión <span class="note">léxico + frases — Módulos 4-5</span>
+                      <ul>
+                        <li class="place">Situación <span class="note">contexto/formalidad/confianza — Módulo 3</span>
+                          <ul>
+                            <li class="place">Intención <span class="note">speech_act — Módulo 7</span>
+                              <ul>
+                                <li class="place">Respuesta <span class="note">output generado</span>
+                                  <ul>
+                                    <li class="place">Emoción <span class="note">tono resultante, feedback al validador</span></li>
+                                  </ul>
+                                </li>
+                              </ul>
+                            </li>
+                          </ul>
+                        </li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Taxonomía de registro por acto de habla (ejemplo: SALUDAR)</h3>
+  <div class="card">
+    <div class="geo-tree" style="font-size:14px;">
+      <ul style="border:none; padding-left:0;">
+        <li class="place">SALUDAR
+          <ul>
+            <li>Formal <span class="note">"Buenos días, ¿cómo está?"</span></li>
+            <li>Informal <span class="note">"Quiubo, ¿todo bien?"</span></li>
+            <li>Muy informal <span class="note">"Qué más pues"</span></li>
+            <li>Nea <span class="note">"Ey parce, ¿qué hubo o qué?"</span></li>
+            <li>Coqueto <span class="note">"Hola, ¿usted por aquí tan solo/a?"</span></li>
+            <li>Agresivo <span class="note">"¿Y usted qué?" (tono confrontacional)</span></li>
+            <li>Irónico <span class="note">"Ah, hasta que se acordó de saludar"</span></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Mapeo directo a los chips de situación de Habla Real</h3>
+  <table>
+    <tr><th>Chip visible al usuario</th><th>Tag interno CSEP / pipeline</th><th>relationship</th><th>stakes</th><th>tone</th><th>Guardarraíl especial</th></tr>
+    <tr><td>Problemas en casa</td><td><code>domestic_friction</code></td><td>vecino/roommate/arrendador</td><td>media</td><td>firme pero cortés</td><td>chequeo de agresión general</td></tr>
+    <tr><td>Con un parcero</td><td><code>friend_casual</code></td><td>amigo</td><td>baja</td><td>relajado/jocoso</td><td>—</td></tr>
+    <tr><td>Resolviendo vueltas</td><td><code>errand_transactional</code></td><td>tendero/domiciliario/desconocido</td><td>baja-media</td><td>directo, transaccional</td><td>—</td></tr>
+    <tr><td>Tirar los perros</td><td><code>flirt_dating</code></td><td>interés romántico</td><td>baja</td><td>coqueto</td><td>guardarraíl de tono encantador, no crudo</td></tr>
+    <tr><td>Otros</td><td><code>free_text</code></td><td>inferido</td><td>inferido</td><td>inferido</td><td>bandera de baja confianza si la inferencia es ambigua</td></tr>
+  </table>
+
+  <h3>Reglas de validación heredadas del pipeline (referencia cruzada exacta)</h3>
+  <table>
+    <tr><th>Regla</th><th>Definición en CSEP</th><th>Archivo de referencia en Habla Real</th></tr>
+    <tr><td>Separación de registro</td><td>Paisa y Nea para el mismo <code>entry_id</code> no pueden ser casi idénticos — umbral de solapamiento léxico</td><td><code>backend/src/pipeline/validate.ts</code></td></tr>
+    <tr><td>Trazabilidad léxica</td><td>Todo término en <code>used_lexicon</code> debe existir como <code>entry_id</code> en Módulo 4 o 5</td><td><code>backend/src/pipeline/generate.ts</code></td></tr>
+    <tr><td>Términos sensibles</td><td><code>marica</code>, <code>perra</code> — permitidos con <code>avoid_when</code> específico y sustantivo (ver Módulo 4)</td><td><code>SENSITIVE_TERMS</code></td></tr>
+    <tr><td>Términos bloqueados</td><td>Insultos identitarios (raciales, homofóbicos, misóginos fuera de la lista corta) — bloqueo duro, no se listan aquí</td><td><code>BLOCKED_TERMS</code></td></tr>
+    <tr><td>Guardarraíl de coqueteo</td><td>Situación <code>flirt_dating</code>: tono encantador, nunca vulgar/crudo</td><td>chequeo específico separado del chequeo general de agresión</td></tr>
+    <tr><td>Degradación segura</td><td>Si un tier falla validación dos veces, se sirve español natural plano — nunca una línea forzada o caricaturizada</td><td><code>backend/src/pipeline/index.ts</code></td></tr>
+  </table>
+</section>
+
+<section id="integracion">
+  <h2>Integración con Habla Real</h2>
+  <p class="lede">
+    El CSEP no reemplaza <code>backend/src/corpus/phrase-bank.json</code> — lo sustenta. La ruta de
+    integración recomendada mantiene el pipeline de 2-3 llamadas ya definido en
+    <code>product-proposal.md</code> §3, sin añadir infraestructura fuera de alcance (nada de vector DB
+    todavía, según §11: revisar solo pasadas ~150-200 entradas).
+  </p>
+
+  <h3>Flujo de datos propuesto</h3>
+  <pre><code>CSEP/lexicon/*.json  ─┐
+CSEP/expressions/*.json ─┼─▶  script de build  ─▶  backend/src/corpus/phrase-bank.json
+CSEP/conversations/*.json ─┘        │
+                                     ▼
+                     backend/src/corpus/retrieval.ts
+                     (filtra por relationship/stakes → rankea semánticamente)
+                                     │
+                                     ▼
+                     backend/src/pipeline/generate.ts
+                     (usa top 3-5 ejemplos recuperados como grounding)
+                                     │
+                                     ▼
+                     backend/src/pipeline/validate.ts
+                     (aplica SENSITIVE_TERMS / BLOCKED_TERMS ya definidos en Módulo 12)</code></pre>
+
+  <div class="note">
+    El "script de build" es deliberadamente simple: un filtrado/aplanado de los JSON del CSEP al
+    formato plano que ya espera <code>phrase-bank.json</code> (campos <code>relationship</code>,
+    <code>stakes</code> obligatorios por entrada, tal como exige <code>AGENTS.md</code> — sección
+    "Corpus entries"). No requiere reescribir el pipeline existente.
+  </div>
+
+  <h3>Qué cambia y qué no cambia en el backend existente</h3>
+  <table>
+    <tr><th>Elemento</th><th>Se mantiene igual</th><th>Se enriquece con CSEP</th></tr>
+    <tr><td>Presupuesto de llamadas LLM (2-3 por request)</td><td>✔ sin cambios</td><td>—</td></tr>
+    <tr><td>Retrieval JSON tag-filtrado (sin vector DB)</td><td>✔ sin cambios en v1.0</td><td>Más ejemplos de mejor calidad por tag</td></tr>
+    <tr><td><code>relationship</code>/<code>stakes</code> obligatorios por entrada</td><td>✔ ya exigido en AGENTS.md</td><td>CSEP aporta el vocabulario controlado de valores válidos (Módulo 3)</td></tr>
+    <tr><td><code>register_warning</code> en entradas Nea</td><td>✔ ya exigido en AGENTS.md</td><td>CSEP aporta <code>avoid_when</code>/<code>appropriate_when</code> ya redactados y auditados (Módulo 4)</td></tr>
+    <tr><td>Validador (<code>validate.ts</code>)</td><td>✔ misma lógica</td><td>CSEP documenta el porqué de cada término en <code>SENSITIVE_TERMS</code>, útil para onboarding de nuevos agentes/desarrolladores</td></tr>
+  </table>
+</section>
+
+<section id="repo">
+  <h2>Estructura del repositorio CSEP</h2>
+  <p class="lede">
+    Directorio propio, separado del repo de la app, versionado independientemente. Este HTML es la
+    <em>vista de especificación</em> generada a partir de (eventualmente) estos directorios — no al
+    revés.
+  </p>
+  <pre><code>CSEP/
+  speakers/              # perfiles de hablantes (Módulo 1) — JSON por speaker_id
+  lexicon/                # términos individuales (Módulo 4) — JSON por categoría semántica
+  expressions/            # frases hechas (Módulo 5)
+  conversations/          # diálogos etiquetados (Módulo 6)
+  municipalities/         # geografía lingüística (Módulo 2) — un archivo por municipio
+  neighborhoods/          # barrios/comunas/veredas, anidado bajo municipalities/
+  demographics/           # taxonomías de estrato, edad, ocupación, etc.
+  ontology/                # grafo persona→habla→registro→expresión→situación→intención→respuesta→emoción
+  embeddings/              # vectores generados (no versionados en git — se regeneran por build)
+  audio/                   # metadatos multimedia (Módulo 11) — sin binarios pesados en el repo principal
+  evaluation/               # casos de prueba de autenticidad y separación de registro
+  prompts/                  # plantillas usadas para generación asistida de nuevas entradas (con revisión humana)
+  research/                  # notas metodológicas, fuentes académicas, bibliografía
+  datasets/                   # exports planos (CSV/JSON) para investigación externa
+  versions/                    # changelog por versión v1.0, v1.1, v1.2...</code></pre>
+  <div class="note">
+    Este árbol es aspiracional para cuando el corpus crezca más allá de un único HTML manejable — hoy
+    (v1.0) todo el contenido vive consolidado en este documento. La migración a archivos separados es
+    mecánica: cada módulo de este HTML ya está escrito en la forma que facilita ese split (una entrada
+    = un bloque autocontenido).
+  </div>
+</section>
+
+<section id="roadmap">
+  <h2>Roadmap y versionado</h2>
+  <table>
+    <tr><th>Versión</th><th>Contenido</th><th>Estado</th></tr>
+    <tr><td>v1.0</td><td>Arquitectura completa de los 12 módulos + población inicial (léxico, expresiones, conversaciones, geografía completa AMVA + Oriente)</td><td><strong>Este documento</strong></td></tr>
+    <tr><td>v1.1</td><td>Ampliación léxica dirigida por evaluación real del pipeline (identificar huecos que el eval set de Habla Real exponga)</td><td>Pendiente</td></tr>
+    <tr><td>v1.2</td><td>Perfiles de hablantes reales (con consentimiento) para reemplazar/complementar los perfiles ilustrativos actuales</td><td>Pendiente</td></tr>
+    <tr><td>v1.3</td><td>Primer lote de audio/video anotado con prosodia + gestualidad real</td><td>Pendiente</td></tr>
+    <tr><td>v1.4</td><td>Migración de este HTML a la estructura de directorios <code>CSEP/</code> + script de build hacia <code>phrase-bank.json</code></td><td>Pendiente</td></tr>
+    <tr><td>v2.0</td><td>Primera versión con motor de validación propio del corpus (autenticidad, separación de registro, trazabilidad) desacoplado del validador de la app</td><td>Pendiente</td></tr>
+  </table>
+
+  <h3>Proceso editorial de expansión</h3>
+  <p style="max-width:880px; color:var(--text-dim); font-size:14px;">
+    Cada entrada nueva debe cumplir el esquema del Módulo 12 completo, pasar por al menos un hablante
+    nativo paisa como revisor (no solo generación asistida por IA sin revisión humana — el riesgo de
+    caricatura es exactamente el que <code>product-proposal.md</code> §2 identifica como el fallo más
+    común de la inyección naive de jerga), y quedar registrada en <code>versions/CHANGELOG.md</code> con
+    fecha, autor y fuente.
+  </p>
+</section>
+
+<footer>
+  CSEP v1.0 — Corpus Sociolingüístico del Español Paisa · Documento de especificación consolidado ·
+  25 de julio de 2026 · Preparado como base de conocimiento e infraestructura de grounding para
+  <strong>Habla Real</strong>. Documento descriptivo, no prescriptivo — ver nota de alcance en la
+  portada.
+</footer>
+
+</main>
+</div>
+</body>
+</html>

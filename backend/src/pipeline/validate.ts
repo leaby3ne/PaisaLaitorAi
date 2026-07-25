@@ -1,3 +1,4 @@
+import { getGroundingLexicon } from '../corpus/retrieval.js';
 import { generateStructuredGeminiJson, isGeminiConfigured } from '../llm/gemini.js';
 import type { IntentResult, PhraseBankEntry, SituationId, TierId, TierResult, ValidationIssue, ValidationResult } from '../types.js';
 import { z } from 'zod';
@@ -291,13 +292,37 @@ async function repairTier(
   current: TierResult,
 ): Promise<TierResult | null> {
   if (!isGeminiConfigured() || !shouldUseLlmValidation()) {
+    console.log(
+      JSON.stringify({
+        event: 'csep_repair',
+        status: 'skipped_gemini_not_configured',
+        tier,
+        situationId: payload.situationId,
+      }),
+    );
     return null;
   }
+
+  const issuesText = issues.join(' ').toLowerCase();
+  const relevantCsepNotes = getGroundingLexicon(payload.situationId, payload.retrieved)
+    .filter((item) => item.avoidWhen)
+    .filter((item) => issuesText.includes(item.term.split('/')[0].split('(')[0].trim().toLowerCase()));
+
+  console.log(
+    JSON.stringify({
+      event: 'csep_repair',
+      status: 'attempting',
+      tier,
+      situationId: payload.situationId,
+      issues,
+      relevantCsepTerms: relevantCsepNotes.map((item) => item.term),
+    }),
+  );
 
   try {
     const allowedLexicon = Array.from(lexiconFromRetrieved(payload.retrieved)).sort();
 
-    return await generateStructuredGeminiJson(
+    const repaired = await generateStructuredGeminiJson(
       {
         systemInstruction:
           'Repair one translation tier while preserving meaning. Keep social tone appropriate. Do not force slang when uncertain.',
@@ -311,15 +336,40 @@ async function repairTier(
           `Allowed lexicon (exact lowercase tokens only): ${JSON.stringify(allowedLexicon)}`,
           `Current tier: ${JSON.stringify(current)}`,
           `Issues to fix: ${JSON.stringify(issues)}`,
+          relevantCsepNotes.length > 0
+            ? `CSEP usage notes for flagged terms (use this exact rationale for avoidWhen, do not write generic boilerplate): ${JSON.stringify(relevantCsepNotes)}`
+            : '',
           'Use only retrieved-grounded slang. If no grounded slang fits, return natural conversational Spanish with usedLexicon [].',
           'Every usedLexicon item must be present in the translation text exactly (lowercase token match).',
           'If tier is nea, include specific appropriateWhen and avoidWhen guidance.',
-        ].join('\n'),
+        ]
+          .filter(Boolean)
+          .join('\n'),
         responseSchema: repairResponseSchema,
       },
       (value) => repairSchema.parse(value),
     );
-  } catch {
+
+    console.log(
+      JSON.stringify({
+        event: 'csep_repair',
+        status: 'success',
+        tier,
+        situationId: payload.situationId,
+      }),
+    );
+
+    return repaired;
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        event: 'csep_repair',
+        status: 'failed_llm_error',
+        tier,
+        situationId: payload.situationId,
+        error: error instanceof Error ? error.message : String(error),
+      }),
+    );
     return null;
   }
 }

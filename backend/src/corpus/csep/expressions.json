@@ -1,0 +1,346 @@
+[
+  {
+    "id": "expr_no_de_papaya",
+    "expression": "No dé papaya",
+    "meaning": "No te expongas innecesariamente a un riesgo",
+    "variants": "No dar papaya / dando papaya",
+    "typicalSituation": "Consejo de seguridad cotidiano, advertencia",
+    "informality": "media",
+    "synonyms": "no se exponga, cuídese",
+    "risk": 2
+  },
+  {
+    "id": "expr_de_una",
+    "expression": "De una",
+    "meaning": "Inmediatamente, sin dudarlo, con gusto",
+    "variants": "De una vez",
+    "typicalSituation": "Aceptar un plan o pedido",
+    "informality": "media",
+    "synonyms": "claro, listo, hágale",
+    "risk": 2
+  },
+  {
+    "id": "expr_que_chimba",
+    "expression": "Qué chimba",
+    "meaning": "Qué bueno / excelente (vulgar suave)",
+    "variants": "Una chimba, qué chimba de...",
+    "typicalSituation": "Entusiasmo entre pares, informal",
+    "informality": "alta",
+    "synonyms": "qué nota, qué bacano",
+    "risk": 3
+  },
+  {
+    "id": "expr_esta_muy_teso",
+    "expression": "Está muy teso",
+    "meaning": "Está muy difícil / está muy impresionante",
+    "variants": "Eso está teso",
+    "typicalSituation": "Comentar dificultad o admiración",
+    "informality": "media",
+    "synonyms": "está durísimo, está la cosa dura",
+    "risk": 2
+  },
+  {
+    "id": "expr_hagale_pues",
+    "expression": "Hágale pues",
+    "meaning": "Adelante / de acuerdo / apúrele",
+    "variants": "Hágale, hágale sin miedo",
+    "typicalSituation": "Autorizar, animar, aceptar",
+    "informality": "media",
+    "synonyms": "dale, claro que sí",
+    "risk": 2
+  },
+  {
+    "id": "expr_que_mas_pues",
+    "expression": "Qué más pues",
+    "meaning": "Saludo — \"¿cómo estás?\"",
+    "variants": "Qué más, qué hay pues",
+    "typicalSituation": "Saludo informal entre conocidos",
+    "informality": "media",
+    "synonyms": "quiubo, qué tal",
+    "risk": 2
+  },
+  {
+    "id": "expr_estar_en_la_olla",
+    "expression": "Estar en la olla",
+    "meaning": "Estar en problemas graves / mala situación económica",
+    "variants": "Andar en la olla",
+    "typicalSituation": "Quejarse de una mala racha",
+    "informality": "alta",
+    "synonyms": "estar quebrado, andar mal parado",
+    "risk": 3
+  },
+  {
+    "id": "expr_sacar_la_piedra",
+    "expression": "Sacar la piedra",
+    "meaning": "Molestar o hacer enojar a alguien",
+    "variants": "Me sacó la piedra, qué piedra",
+    "typicalSituation": "Expresar molestia o describir a alguien molesto",
+    "informality": "media",
+    "synonyms": "hacer rabiar, dar mal genio",
+    "risk": 2
+  },
+  {
+    "id": "expr_ponerse_las_pilas",
+    "expression": "Ponerse las pilas",
+    "meaning": "Esforzarse, ser más eficiente o cuidadoso",
+    "variants": "Ponerse pilas",
+    "typicalSituation": "Consejo o autoexigencia",
+    "informality": "baja",
+    "synonyms": "espabilar, avivar el ojo",
+    "risk": 1
+  },
+  {
+    "id": "expr_coger_papaya_en_el_aire",
+    "expression": "Coger papaya en el aire",
+    "meaning": "Aprovechar una oportunidad fácil que se presenta",
+    "typicalSituation": "Comentar sobre una oportunidad no aprovechada",
+    "informality": "media",
+    "synonyms": "aprovechar la vuelta",
+    "risk": 2
+  },
+  {
+    "id": "expr_esta_que_se_cae_de_la_mata",
+    "expression": "Está que se cae de la mata",
+    "meaning": "Está fuera de la realidad, muy equivocado",
+    "variants": "Se cayó de la mata",
+    "typicalSituation": "Corregir a alguien con humor",
+    "informality": "media",
+    "synonyms": "está muy perdido, no tiene ni idea",
+    "risk": 2
+  },
+  {
+    "id": "expr_voy_en_cinco",
+    "expression": "Voy en cinco",
+    "meaning": "Llego pronto (aunque no sean literalmente cinco minutos)",
+    "variants": "Ya casi llego, voy llegando",
+    "typicalSituation": "Avisar retraso al llegar a un plan",
+    "informality": "baja",
+    "synonyms": "ya voy, ahoritica llego",
+    "risk": 1
+  },
+  {
+    "id": "expr_echeme_la_mano",
+    "expression": "Écheme la mano",
+    "meaning": "Ayúdeme",
+    "variants": "Me hace un favor",
+    "typicalSituation": "Pedir ayuda cotidiana",
+    "informality": "baja",
+    "synonyms": "ayúdeme, colabóreme",
+    "risk": 1
+  },
+  {
+    "id": "expr_estar_como_agua_pa_chocolate",
+    "expression": "Estar como agua pa' chocolate",
+    "meaning": "Estar muy enojado/a, a punto de explotar",
+    "typicalSituation": "Describir enojo intenso de un tercero",
+    "informality": "media",
+    "synonyms": "estar que arde, estar hecho una fiera",
+    "risk": 2
+  },
+  {
+    "id": "expr_no_joda",
+    "expression": "No joda",
+    "meaning": "Interjección de sorpresa o exasperación",
+    "variants": "No joda pues, ¡no joda!",
+    "typicalSituation": "Sorpresa fuerte, positiva o negativa",
+    "informality": "alta",
+    "synonyms": "¡ala!, ¡ave maría!",
+    "risk": 3
+  },
+  {
+    "id": "expr_voy_a_la_carrera",
+    "expression": "Voy a la carrera",
+    "meaning": "Voy con prisa, no tengo mucho tiempo",
+    "variants": "Ando de carrera",
+    "typicalSituation": "Avisar que no se puede quedar mucho",
+    "informality": "baja",
+    "synonyms": "ando afanado, voy corriendo",
+    "risk": 1
+  },
+  {
+    "id": "expr_se_le_salio_el_indio",
+    "expression": "Se le salió el indio",
+    "meaning": "Mostró su verdadero carácter o mal genio de forma repentina",
+    "typicalSituation": "Comentar un exabrupto de alguien",
+    "informality": "media",
+    "synonyms": "perdió los estribos",
+    "risk": 2
+  },
+  {
+    "id": "expr_camine_pues",
+    "expression": "Camine pues",
+    "meaning": "Vámonos / andando",
+    "variants": "Camine que ya es hora",
+    "typicalSituation": "Invitar a moverse o iniciar algo",
+    "informality": "baja",
+    "synonyms": "vamos, muévase",
+    "risk": 1
+  },
+  {
+    "id": "expr_estar_bien_parado_a_en_la_vida",
+    "expression": "Estar (bien) parado(a) en la vida",
+    "meaning": "Tener estabilidad económica/laboral",
+    "typicalSituation": "Comentar la situación de alguien",
+    "informality": "baja",
+    "synonyms": "estar bien ubicado",
+    "risk": 1
+  },
+  {
+    "id": "expr_le_copio",
+    "expression": "Le copió",
+    "meaning": "Entendió / captó la idea",
+    "variants": "¿Me copia? / Sí, le copio",
+    "typicalSituation": "Confirmar comprensión",
+    "informality": "media",
+    "synonyms": "captó, entendió",
+    "risk": 2
+  },
+  {
+    "id": "expr_estar_hasta_las_mechas_de_algo_alguien",
+    "expression": "Estar hasta las mechas (de algo/alguien)",
+    "meaning": "Estar profundamente enamorado o harto, según contexto",
+    "typicalSituation": "Describir enamoramiento intenso o hastío extremo",
+    "informality": "media",
+    "synonyms": "estar loco por, estar hasta la coronilla",
+    "risk": 2
+  },
+  {
+    "id": "expr_eso_no_es_nada",
+    "expression": "Eso no es nada",
+    "meaning": "Minimizar un problema, restar importancia",
+    "typicalSituation": "Consolar a alguien",
+    "informality": "baja",
+    "synonyms": "tranquilo, fresco",
+    "risk": 1
+  },
+  {
+    "id": "expr_se_le_midio",
+    "expression": "Se le midió",
+    "meaning": "Se atrevió a hacer algo, aceptó un reto",
+    "variants": "Yo sí me le mido",
+    "typicalSituation": "Aceptar un desafío",
+    "informality": "media",
+    "synonyms": "se atrevió, le entró",
+    "risk": 2
+  },
+  {
+    "id": "expr_que_embarazo_tan_verraco",
+    "expression": "Qué embarazo tan verraco",
+    "meaning": "Qué vergüenza tan grande",
+    "typicalSituation": "Reaccionar a una situación bochornosa",
+    "informality": "media",
+    "synonyms": "qué oso, qué pena",
+    "risk": 2
+  },
+  {
+    "id": "expr_estar_durmiendo_con_las_gallinas",
+    "expression": "Estar durmiendo con las gallinas",
+    "meaning": "Acostarse muy temprano",
+    "typicalSituation": "Comentario jocoso sobre hábitos",
+    "informality": "baja",
+    "synonyms": "acostarse temprano",
+    "risk": 1
+  },
+  {
+    "id": "expr_se_pillo",
+    "expression": "Se pilló",
+    "meaning": "Se dio cuenta de algo",
+    "variants": "Me pillé que...",
+    "typicalSituation": "Descubrir un engaño o detalle",
+    "informality": "media",
+    "synonyms": "se avispó, cayó en cuenta",
+    "risk": 2
+  },
+  {
+    "id": "expr_estar_como_el_hijo_de_las_brujas_ni_con_dios_ni_con_el_diablo",
+    "expression": "Estar como el hijo de las brujas: ni con Dios ni con el diablo",
+    "meaning": "No estar comprometido con ningún bando",
+    "typicalSituation": "Comentar neutralidad en un conflicto",
+    "informality": "media",
+    "synonyms": "quedar en el limbo",
+    "risk": 2
+  },
+  {
+    "id": "expr_no_dar_el_ancho",
+    "expression": "No dar el ancho",
+    "meaning": "No estar a la altura de una tarea/responsabilidad",
+    "typicalSituation": "Evaluar desempeño propio o ajeno",
+    "informality": "baja",
+    "synonyms": "no dar la talla",
+    "risk": 1
+  },
+  {
+    "id": "expr_meter_la_pata",
+    "expression": "Meter la pata",
+    "meaning": "Cometer un error, decir algo inoportuno",
+    "typicalSituation": "Reconocer un error",
+    "informality": "baja",
+    "synonyms": "regarla, embarrarla",
+    "risk": 1
+  },
+  {
+    "id": "expr_estar_boleteado",
+    "expression": "Estar boleteado",
+    "meaning": "Estar amenazado o marcado negativamente en el entorno social",
+    "typicalSituation": "Advertencia sobre el estatus social/riesgo de alguien",
+    "informality": "alta",
+    "synonyms": "estar quemado, andar señalado",
+    "risk": 3
+  },
+  {
+    "id": "expr_quedar_debiendo",
+    "expression": "Quedar debiendo",
+    "meaning": "No cumplir una expectativa, favor pendiente",
+    "variants": "Me quedó debiendo esa",
+    "typicalSituation": "Reclamar un compromiso incumplido",
+    "informality": "baja",
+    "synonyms": "quedar mal, deber una",
+    "risk": 1
+  },
+  {
+    "id": "expr_bajarle_dos_rayitas",
+    "expression": "Bajarle dos rayitas",
+    "meaning": "Calmarse, moderar una actitud",
+    "variants": "Bájele",
+    "typicalSituation": "Pedir a alguien que se tranquilice",
+    "informality": "media",
+    "synonyms": "tranquilícese, cálmese",
+    "risk": 2
+  },
+  {
+    "id": "expr_estar_del_uno",
+    "expression": "Estar del uno",
+    "meaning": "Estar excelente, en muy buen estado (persona o situación)",
+    "typicalSituation": "Elogiar apariencia o estado de ánimo",
+    "informality": "media",
+    "synonyms": "estar espectacular",
+    "risk": 2
+  },
+  {
+    "id": "expr_coger_just_pa_l_centro",
+    "expression": "Coger just pa'l centro",
+    "meaning": "Improvisar, hacer algo sobre la marcha sin plan claro",
+    "typicalSituation": "Describir falta de planeación",
+    "informality": "media",
+    "synonyms": "improvisar, ir a ver qué pasa",
+    "risk": 2
+  },
+  {
+    "id": "expr_ni_pa_tras_pa_coger_impulso",
+    "expression": "Ni pa'trás pa' coger impulso",
+    "meaning": "No hay forma de ceder o retroceder en una decisión",
+    "typicalSituation": "Reafirmar una postura firme",
+    "informality": "media",
+    "synonyms": "no hay marcha atrás",
+    "risk": 2
+  },
+  {
+    "id": "expr_estar_amanado_a",
+    "expression": "Estar amañado(a)",
+    "meaning": "Sentirse cómodo/adaptado en un lugar",
+    "typicalSituation": "Comentar sobre adaptación a un nuevo entorno",
+    "informality": "baja",
+    "synonyms": "estar a gusto",
+    "risk": 1
+  }
+]

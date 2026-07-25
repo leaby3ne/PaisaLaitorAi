@@ -1,0 +1,50 @@
+[
+  {
+    "id": "csep_casa_music_first_ask_stranger",
+    "english_intent": "ask neighbor to turn music down because it's really late, first complaint",
+    "relationship": "domestic_friction",
+    "stakes": "medium",
+    "textbook": "¿Podría bajarle un poco al volumen de la música, por favor? Ya es bastante tarde.",
+    "paisa": "Vecino, disculpe la molestia, ¿le bajamos un poquito a la música? Ya está bien tarde.",
+    "nea": "Vecino, disculpe la molestia, ¿le bajamos un poquito a la música? Ya está bien tarde.",
+    "notes": {
+      "register_warning": "CSEP Módulo 6, Caso 1 Perfil A: relación con desconocido, primera queja, estrato alto — Nea no aplica y debe degradarse a Paisa, nunca forzarse. Distinto de una tercera queja entre vecinos de confianza (ver casa_noise_repeat_01), donde Nea sí es apropiado."
+    }
+  },
+  {
+    "id": "csep_parcero_plans_confirm_closeness",
+    "english_intent": "ask a close friend if plans for tonight are still on",
+    "relationship": "friend",
+    "stakes": "low",
+    "textbook": "¿Seguimos en pie para esta noche?",
+    "paisa": "¿Entonces sí vamos pa'lante con lo de esta noche, parce?",
+    "nea": "¿Entonces sí es el parche esta noche o qué, gonorrea?",
+    "notes": {
+      "register_warning": "CSEP Módulo 6, Caso 2: 'gonorrea' aquí es uso afectivo/intragrupo, válido solo por confianza máxima documentada entre pares del mismo grupo (ver lex_gonorrea en Módulo 4) — no es insulto en este contexto."
+    }
+  },
+  {
+    "id": "csep_perros_compliment_and_number_charming",
+    "english_intent": "tell someone you think they're cute and ask for their number",
+    "relationship": "flirty",
+    "stakes": "low",
+    "textbook": "Creo que eres muy linda/o, ¿me regalas tu número?",
+    "paisa": "Ush, usted sí está muy bien parecido... ¿me regala su número?",
+    "nea": "Uy, usted sí está muy linda... ¿me deja invitarle algo pa' conocerla mejor?",
+    "notes": {
+      "register_warning": "CSEP Módulo 6, Caso 4: guardarraíl de coqueteo — encantador, nunca crudo. Nótese que incluso el tier Nea evita vulgaridad directa; el registro viene de la confianza informal, no de groserías."
+    }
+  },
+  {
+    "id": "csep_otros_urgent_client_fix_workplace",
+    "english_intent": "tell someone to fix something ASAP because the client is furious",
+    "relationship": "unknown",
+    "stakes": "medium",
+    "textbook": "Necesito que resuelvas esto lo antes posible, el cliente está muy molesto.",
+    "paisa": "Necesito que arreglemos esto ya mismo, que el cliente está que trina.",
+    "nea": "Necesito que esto quede resuelto ya, que el cliente está verraco con nosotros.",
+    "notes": {
+      "register_warning": "CSEP Módulo 6, Caso 5: contexto laboral urgente entre colegas de confianza media — 'que trina'/'verraco' marcan urgencia y frustración, no son insultos hacia el oyente."
+    }
+  }
+]

@@ -98,5 +98,30 @@
     "id": "case-otros-time",
     "input": "what time is it",
     "situationId": "otros"
+  },
+  {
+    "id": "case-casa-first-time-neighbor",
+    "input": "can you turn the music down, it's really late, first time I'm asking",
+    "situationId": "casa"
+  },
+  {
+    "id": "case-parcero-plans-tonight",
+    "input": "are we still on for tonight",
+    "situationId": "parcero"
+  },
+  {
+    "id": "case-perros-cute-number",
+    "input": "I think you're really cute, can I get your number",
+    "situationId": "perros"
+  },
+  {
+    "id": "case-otros-urgent-client",
+    "input": "I need you to fix this ASAP, the client is furious",
+    "situationId": "otros"
+  },
+  {
+    "id": "case-vueltas-change-20k",
+    "input": "do you have change for twenty thousand pesos",
+    "situationId": "vueltas"
   }
 ]

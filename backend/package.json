@@ -19,17 +19,12 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
-    "@types/cors": "^2.8.19",
-    "@types/express": "^5.0.6",
-    "@types/multer": "^2.2.0",
-    "@types/node": "^24.13.3",
-    "ts-node": "^10.9.2",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.3",
+    "@types/multer": "^2.0.0",
+    "@types/node": "^24.0.12",
+    "cheerio": "^1.2.0",
     "tsx": "^4.20.3",
-    "typescript": "^5.9.3"
-  },
-  "description": "",
-  "main": "index.js",
-  "keywords": [],
-  "author": "",
-  "license": "ISC"
+    "typescript": "^5.8.3"
+  }
 }

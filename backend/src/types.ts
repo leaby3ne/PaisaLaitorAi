@@ -62,6 +62,36 @@ export interface PhraseBankEntry {
   };
 }
 
+export interface LexiconEntry {
+  id: string;
+  headword: string;
+  pos: string;
+  def: string;
+  example?: string;
+  register: 'paisa' | 'nea';
+  risk: number;
+  ageRange?: string;
+  estrato?: string;
+  municipios?: string;
+  origin?: string;
+  vigencia?: string;
+  context?: string;
+  note?: string;
+  sensitive: boolean;
+  avoidWhen?: string;
+}
+
+export interface ExpressionEntry {
+  id: string;
+  expression: string;
+  meaning: string;
+  variants?: string;
+  typicalSituation: string;
+  informality: 'baja' | 'media' | 'alta';
+  synonyms?: string;
+  risk: number;
+}
+
 export interface ValidationIssue {
   tier: TierId;
   issues: string[];
