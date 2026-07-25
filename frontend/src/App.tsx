@@ -1,20 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import Lottie from 'lottie-react';
 import { ErrorBanner } from './components/ErrorBanner';
+import { LandingPage } from './components/LandingPage';
 import { SituationChips } from './components/SituationChips';
 import { TierCard } from './components/TierCard';
-import welcomeAnimation from './assets/welcome-lottie.json';
 import { synthesizeTier, transcribeAudio, translateText } from './lib/api';
-import type { SituationId, SituationOption, TierId, TranslateResponseBody } from './lib/types';
-
-const SITUATIONS: SituationOption[] = [
-  { id: 'casa', label: 'Problemas en casa', description: 'Neighbors, roommates, landlord drama' },
-  { id: 'parcero', label: 'Con un parcero', description: 'Friends, plans, roasting, catching up' },
-  { id: 'vueltas', label: 'Resolviendo vueltas', description: 'Errands, rides, delivery, markets' },
-  { id: 'perros', label: 'Tirar los perros', description: 'Flirting or dating' },
-  { id: 'otros', label: 'Otros', description: 'Anything else or ambiguous context' },
-];
+import { SITUATIONS } from './lib/situations';
+import type { SituationId, TierId, TranslateResponseBody } from './lib/types';
 
 const EMPTY_RESULTS: TranslateResponseBody | null = null;
 const TIERS: TierId[] = ['textbook', 'paisa', 'nea'];
@@ -27,14 +19,15 @@ const screenMotion = {
   transition: { duration: 0.42, ease: 'easeOut' as const },
 };
 
-type AppScreen = 'welcome' | 'translate' | 'results';
+type AppScreen = 'translate' | 'results';
 type InputMode = 'voice' | 'text';
 
 export default function App() {
+  const [view, setView] = useState<'landing' | 'translator'>('landing');
   const [input, setInput] = useState('');
   const [situationId, setSituationId] = useState<SituationId>('parcero');
   const [results, setResults] = useState<TranslateResponseBody | null>(EMPTY_RESULTS);
-  const [screen, setScreen] = useState<AppScreen>('welcome');
+  const [screen, setScreen] = useState<AppScreen>('translate');
   const [inputMode, setInputMode] = useState<InputMode>('voice');
   const [activeTier, setActiveTier] = useState<TierId>('paisa');
   const [error, setError] = useState<string | null>(null);
@@ -179,38 +172,14 @@ export default function App() {
     }
   }
 
+  if (view === 'landing') {
+    return <LandingPage onStart={() => setView('translator')} />;
+  }
+
   return (
     <main className="app-shell">
       <div className="app-canvas">
         <AnimatePresence mode="wait" initial={false}>
-          {screen === 'welcome' ? (
-            <motion.section key="welcome" className="screen welcome-screen" aria-labelledby="welcome-title" {...screenMotion}>
-              <div className="status-bar">
-                <span>Habla Real</span>
-                <span>Voice translation</span>
-              </div>
-
-              <div className="welcome-art" aria-label="Animated welcome assistant">
-                <Lottie className="lottie-animation" animationData={welcomeAnimation} loop autoplay />
-              </div>
-
-              <div className="welcome-copy">
-                <p className="eyebrow">Colombian Spanish</p>
-                <h1 id="welcome-title">Habla Real</h1>
-                <p>Translate the feeling, not just the words. Speak first, type second, and keep the tone real.</p>
-              </div>
-
-              <div className="welcome-actions">
-                <button type="button" className="ghost-button dark" onClick={() => setScreen('translate')}>
-                  Skip
-                </button>
-                <button type="button" className="icon-button primary" onClick={() => setScreen('translate')} aria-label="Start translating">
-                  Next
-                </button>
-              </div>
-            </motion.section>
-          ) : null}
-
           {screen === 'translate' ? (
             <motion.section key="translate" className="screen translate-screen" aria-labelledby="translate-title" {...screenMotion}>
               <div className="top-bar">

@@ -3,7 +3,7 @@ import type { SituationId, SituationProfile } from '../types.js';
 export const SITUATIONS: Record<SituationId, SituationProfile> = {
   casa: {
     label: 'Problemas en casa',
-    relationship: 'domestic_friction',
+    relationship: 'neighbor_or_roommate_conflict',
     stakes: 'medium',
     tone: 'firm_but_polite',
   },
@@ -15,13 +15,13 @@ export const SITUATIONS: Record<SituationId, SituationProfile> = {
   },
   vueltas: {
     label: 'Resolviendo vueltas',
-    relationship: 'transactional',
+    relationship: 'stranger_transactional',
     stakes: 'low_medium',
     tone: 'direct',
   },
   perros: {
     label: 'Tirar los perros',
-    relationship: 'flirty',
+    relationship: 'flirting_dating',
     stakes: 'low',
     tone: 'charming',
   },
