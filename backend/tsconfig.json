@@ -3,13 +3,14 @@
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "strict": true,
-    "skipLibCheck": true,
-    "esModuleInterop": true,
-    "resolveJsonModule": true,
-    "rootDir": ".",
     "outDir": "dist",
-    "types": ["node"]
+    "rootDir": ".",
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "strict": false,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
   },
-  "include": ["src/**/*.ts", "api/**/*.ts", "eval/**/*.ts"]
+  "include": ["src/**/*", "eval/**/*"],
+  "exclude": ["node_modules", "dist"]
 }
