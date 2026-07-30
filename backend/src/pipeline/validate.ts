@@ -64,8 +64,8 @@ const repairSchema = z.object({
   translation: z.string().min(1),
   explanation: z.string().min(1),
   usedLexicon: z.array(z.string()).default([]),
-  appropriateWhen: z.string().optional(),
-  avoidWhen: z.string().optional(),
+  appropriateWhen: z.string().default(''),
+  avoidWhen: z.string().default(''),
 });
 
 const repairResponseSchema = {
@@ -281,8 +281,8 @@ function fallbackTierFromTextbook(original: Record<TierId, TierResult>, tier: Ti
     translation: neutral,
     explanation: `Fallback applied for ${tier} after validation retries; using natural neutral Spanish to avoid forced or unsafe register output.`,
     usedLexicon: [],
-    appropriateWhen: tier === 'textbook' ? undefined : 'Use this neutral wording when social context is unclear.',
-    avoidWhen: tier === 'textbook' ? undefined : 'Avoid forcing slang when context or grounding is weak.',
+    appropriateWhen: tier === 'textbook' ? '' : 'Use this neutral wording when social context is unclear.',
+    avoidWhen: tier === 'textbook' ? '' : 'Avoid forcing slang when context or grounding is weak.',
   };
 }
 
@@ -368,7 +368,14 @@ async function repairTier(
       },
       (value) => value as unknown,
     );
-    const repaired: TierResult = repairSchema.parse(rawRepair);
+    const parsedRepair = repairSchema.parse(rawRepair);
+    const repaired: TierResult = {
+      translation: parsedRepair.translation,
+      explanation: parsedRepair.explanation,
+      usedLexicon: parsedRepair.usedLexicon,
+      appropriateWhen: parsedRepair.appropriateWhen,
+      avoidWhen: parsedRepair.avoidWhen,
+    };
 
     console.log(
       JSON.stringify({

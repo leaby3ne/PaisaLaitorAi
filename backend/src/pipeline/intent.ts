@@ -36,29 +36,32 @@ function inferConfidenceFromInput(input: string, situationId: SituationId): 'low
   if (situationId !== 'otros') {
     return 'high';
   }
-
   const tokenCount = input.trim().split(/\s+/).filter(Boolean).length;
   if (tokenCount <= 2) {
     return 'low';
   }
-
   const ambiguousPatterns = /(this|that|it|thing|stuff)\b/i;
   return ambiguousPatterns.test(input) ? 'low' : 'medium';
 }
 
-export async function extractIntent(input: string, situationId: SituationId): Promise<IntentResult> {
+function buildFallbackIntent(input: string, situationId: SituationId): IntentResult {
   const profile = getSituationProfile(situationId);
+  return {
+    literalMeaning: input.trim(),
+    speechAct: 'translation_request',
+    relationship: profile.relationship,
+    desiredTone: profile.tone,
+    risk: situationId === 'perros' ? 'flirty_tone_requires_charm_not_crudeness' : 'low',
+    contextConfidence: inferConfidenceFromInput(input, situationId),
+  };
+}
 
+export async function extractIntent(input: string, situationId: SituationId): Promise<IntentResult> {
   if (!isGeminiConfigured() || !shouldUseLlmIntent()) {
-    return {
-      literalMeaning: input.trim(),
-      speechAct: 'translation_request',
-      relationship: profile.relationship,
-      desiredTone: profile.tone,
-      risk: situationId === 'perros' ? 'flirty_tone_requires_charm_not_crudeness' : 'low',
-      contextConfidence: inferConfidenceFromInput(input, situationId),
-    };
+    return buildFallbackIntent(input, situationId);
   }
+
+  const profile = getSituationProfile(situationId);
 
   try {
     const rawIntent = await generateStructuredGeminiJson(
@@ -79,16 +82,18 @@ export async function extractIntent(input: string, situationId: SituationId): Pr
       },
       (value) => value as unknown,
     );
-    const extracted: IntentResult = intentSchema.parse(rawIntent);
+
+    const parsedIntent = intentSchema.parse(rawIntent);
+    const extracted: IntentResult = {
+      literalMeaning: parsedIntent.literalMeaning,
+      speechAct: parsedIntent.speechAct,
+      relationship: parsedIntent.relationship,
+      desiredTone: parsedIntent.desiredTone,
+      risk: parsedIntent.risk,
+      contextConfidence: parsedIntent.contextConfidence,
+    };
     return extracted;
   } catch {
-    return {
-      literalMeaning: input.trim(),
-      speechAct: 'translation_request',
-      relationship: profile.relationship,
-      desiredTone: profile.tone,
-      risk: situationId === 'perros' ? 'flirty_tone_requires_charm_not_crudeness' : 'low',
-      contextConfidence: inferConfidenceFromInput(input, situationId),
-    };
+    return buildFallbackIntent(input, situationId);
   }
 }
