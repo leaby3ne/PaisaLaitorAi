@@ -95,6 +95,17 @@ function extractJsonText(payload: unknown): string {
   return text;
 }
 
+// A 429 (rate limit) will not be fixed by immediately retrying — it just burns twice the quota
+// in the same window and makes the situation worse. Only retry transient errors (parsing hiccups,
+// momentary network issues), and give those a brief pause before trying again.
+function isRateLimitError(error: unknown): boolean {
+  return error instanceof Error && error.message.includes('(429)');
+}
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export async function generateStructuredGeminiJson<T>(
   request: GeminiStructuredJsonRequest,
   parser: (value: unknown) => T,
@@ -108,6 +119,14 @@ export async function generateStructuredGeminiJson<T>(
       return parser(JSON.parse(jsonText));
     } catch (error) {
       lastError = error;
+
+      if (isRateLimitError(error)) {
+        throw error;
+      }
+
+      if (attempt === 1) {
+        await delay(400);
+      }
     }
   }
 
