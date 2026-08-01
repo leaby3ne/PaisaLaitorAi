@@ -2,20 +2,20 @@ import { retrieveExamples } from '../corpus/retrieval.js';
 import { getTranslationCache, makeTranslationCacheKey, setTranslationCache } from '../cache/index.js';
 import type { SituationId, TranslateLogPayload, TranslateResponseBody } from '../types.js';
 import { logTranslateRequest } from '../logging.js';
-import { generateTiers } from './generate.js';
-import { extractIntent } from './intent.js';
+import { extractIntentAndGenerateTiers } from './intent-and-tiers.js';
 import { validateTiers } from './validate.js';
 
 export async function runTranslationPipeline(input: string, situationId: SituationId): Promise<TranslateResponseBody> {
-  const cacheKey = makeTranslationCacheKey(input, situationId, 'pipeline-v2');
+  // Bumped to v3 since the shape of the underlying calls changed (combined intent+generation) —
+  // avoids serving stale-shaped cache entries from before this change.
+  const cacheKey = makeTranslationCacheKey(input, situationId, 'pipeline-v3');
   const cached = getTranslationCache<TranslateResponseBody>(cacheKey);
   if (cached) {
     return cached;
   }
 
-  const intent = await extractIntent(input, situationId);
   const retrievedExamples = retrieveExamples(input, situationId);
-  const generatedTiers = await generateTiers(input, intent, retrievedExamples, situationId);
+  const { intent, tiers: generatedTiers } = await extractIntentAndGenerateTiers(input, situationId, retrievedExamples);
   const validation = await validateTiers({
     input,
     situationId,
