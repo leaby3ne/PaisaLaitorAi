@@ -28,6 +28,8 @@ TTS on demand (ElevenLabs), cached
 
 Full architecture and design rationale: see [`product-proposal.md`](./product-proposal.md). Building this from scratch with a team: see [`BUILD_PLAN.md`](./BUILD_PLAN.md) for the three-team parallel build plan, full feature list, endpoint inventory, file-purpose map, and Vercel deployment sequence.
 
+Latest review of the codebase, with confirmed root causes and a prioritized action plan: [`docs/technical-report-2026-08-08.md`](./docs/technical-report-2026-08-08.md) ([versión en español](./docs/reporte-tecnico-2026-08-08.md)).
+
 ## Situation chips
 
 | Chip | Covers |
