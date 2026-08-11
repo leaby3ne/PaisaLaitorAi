@@ -7,5 +7,11 @@ export default defineConfig({
     port: 5183,
     strictPort: true,
     allowedHosts: ['.lhr.life'],
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3001',
+        changeOrigin: true,
+      },
+    },
   },
 });
