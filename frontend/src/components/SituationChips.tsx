@@ -4,6 +4,7 @@ type SituationChipsProps = {
   options: SituationOption[];
   value: SituationId;
   onChange: (value: SituationId) => void;
+  sliderRef?: React.RefObject<HTMLDivElement | null>;
 };
 
 function SituationIcon({ id }: { id: SituationId }) {
@@ -57,9 +58,9 @@ function SituationIcon({ id }: { id: SituationId }) {
   );
 }
 
-export function SituationChips({ options, value, onChange }: SituationChipsProps) {
+export function SituationChips({ options, value, onChange, sliderRef }: SituationChipsProps) {
   return (
-    <div className="situation-slider" role="list" aria-label="Situation choices">
+    <div className="situation-slider" role="list" aria-label="Situation choices" ref={sliderRef}>
       {options.map((option) => (
         <button
           key={option.id}

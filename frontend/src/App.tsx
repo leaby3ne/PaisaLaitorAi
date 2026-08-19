@@ -37,6 +37,7 @@ export default function App() {
   const [isTranscribing, setIsTranscribing] = useState(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<BlobPart[]>([]);
+  const situationSliderRef = useRef<HTMLDivElement | null>(null);
   const selectedSituation = useMemo(
     () => SITUATIONS.find((situation) => situation.id === situationId) ?? SITUATIONS[0],
     [situationId],
@@ -47,6 +48,16 @@ export default function App() {
       recorderRef.current?.stream.getTracks().forEach((track) => track.stop());
     };
   }, []);
+  function scrollSituations(direction: 'prev' | 'next') {
+  const slider = situationSliderRef.current;
+  if (!slider) return;
+
+  const amount = slider.clientWidth * 0.7;
+  slider.scrollBy({
+    left: direction === 'next' ? amount : -amount,
+    behavior: 'smooth',
+  });
+}
 
   async function handleTranslate(nextInput = input, source: InputMode = inputMode) {
     const phrase = nextInput.trim();
@@ -323,21 +334,49 @@ export default function App() {
                 ) : null}
               </AnimatePresence>
 
-              <div className="situation-section">
-                <div className="section-heading">
-                  <p className="section-title">Situation</p>
-                  <span className="slider-hint">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="m15 6-6 6 6 6" />
-                    </svg>
-                    Pick the context
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="m9 6 6 6-6 6" />
-                    </svg>
-                  </span>
-                </div>
-                <SituationChips options={SITUATIONS} value={situationId} onChange={setSituationId} />
-              </div>
+             <div className="situation-section">
+  <div className="section-heading">
+    <p className="section-title">Situation</p>
+    <span className="slider-hint">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m15 6-6 6 6 6" />
+      </svg>
+      Pick the context
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m9 6 6 6-6 6" />
+      </svg>
+    </span>
+  </div>
+
+    <button
+      type="button"
+      className="situation-nav-button prev"
+      aria-label="Previous situations"
+      onClick={() => scrollSituations('prev')}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m15 6-6 6 6 6" />
+      </svg>
+    </button>
+
+    <SituationChips
+      options={SITUATIONS}
+      value={situationId}
+      onChange={setSituationId}
+      sliderRef={situationSliderRef}
+    />
+
+    <button
+      type="button"
+      className="situation-nav-button next"
+      aria-label="Next situations"
+      onClick={() => scrollSituations('next')}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m9 6 6 6-6 6" />
+      </svg>
+    </button>
+  </div>
 
               <div className="banner-stack">
                 {error ? <ErrorBanner message={error} /> : null}
